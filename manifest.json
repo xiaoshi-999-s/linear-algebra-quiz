@@ -1,0 +1,20 @@
+{
+  "name": "线性代数进阶判断题刷题本",
+  "short_name": "线代刷题本",
+  "description": "84 题全框架线性代数判断题在线刷题本，支持即时解析、模拟考、自动错题库、10 大万能反例、本地进度保存与 GitHub Gist 跨设备自动云同步。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

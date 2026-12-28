@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="线代刷题本" />
+  <title>线性代数进阶判断题刷题本 · 框架版</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script defer src="./vendor/katex/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .katex {
+      font-size: 1.06em;
+    }
+    .katex-display {
+      margin: 0.5rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .math-inline {
+      font-family: 'Times New Roman', 'STIX Two Math', Georgia, serif;
+      font-size: 1.07em;
+      letter-spacing: 0.01em;
+    }
+    .math-var {
+      font-style: italic;
+    }
+    .math-matrix {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      padding: 1px 0;
+    }
+    .math-matrix-paren {
+      font-style: normal;
+      font-weight: 300;
+      line-height: 1;
+      color: #334155;
+      transform: scaleX(0.75);
+      user-select: none;
+    }
+    .math-matrix-grid {
+      display: inline-grid;
+      gap: 2px 9px;
+      padding: 2px 5px;
+      text-align: center;
+      font-size: 0.9em;
+      line-height: 1.2;
+    }
+    .card-enter {
+      animation: fadeSlide 0.16s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+          线代
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-bold text-slate-900 truncate">线性代数判断题刷题本</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">84 题全框架 · 移动端适配 · 错题库 &amp; GitHub 云同步</p>
+        </div>
+      </div>
+
+      <!-- Desktop Top Nav Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <button type="button" data-view="quiz" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-indigo-700 shadow-sm">
+          刷题
+        </button>
+        <button type="button" data-view="mistakes" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 inline-flex items-center gap-1">
+          <span>错题库</span>
+          <span id="nav-mistake-badge-desktop" class="px-1.5 py-0.5 rounded-full text-[10px] bg-rose-100 text-rose-700 font-bold">0</span>
+        </button>
+        <button type="button" data-view="stats" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+          框架统计
+        </button>
+        <button type="button" data-view="sync" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 inline-flex items-center gap-1">
+          <span>GitHub 同步</span>
+          <span id="sync-dot-desktop" class="w-2 h-2 rounded-full bg-slate-300"></span>
+        </button>
+      </nav>
+
+      <!-- Header Right Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-header-sync" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 transition" title="查看或立即执行 GitHub 云同步">
+          <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span id="header-sync-text" class="hidden sm:inline">未同步</span>
+        </button>
+        <button id="btn-cheat-sheet" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">反例</span>
+        </button>
+        <button id="btn-sheet" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">答题卡</span>
+        </button>
+        <button id="btn-reset" type="button" class="inline-flex items-center p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="重置答题记录">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <div class="w-full h-1 bg-slate-100">
+      <div id="top-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Container (extra bottom padding on mobile for bottom tab bar) -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-4 py-4 pb-24 md:pb-8 space-y-4">
+
+    <!-- ==================== VIEW 1: QUIZ ==================== -->
+    <div id="view-quiz" class="space-y-4">
+      <!-- Mode & Filters Card -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 w-full sm:w-auto">
+            <button id="mode-practice" type="button" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm">
+              刷题（即时解析）
+            </button>
+            <button id="mode-exam" type="button" class="flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+              模拟考（交卷评分）
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm w-full sm:w-auto justify-between sm:justify-end">
+            <span class="text-slate-600">进度 <strong id="stat-answered" class="text-slate-900">0/84</strong></span>
+            <span class="text-emerald-700">正确率 <strong id="stat-accuracy">--</strong></span>
+            <span class="text-rose-600">错题 <strong id="stat-wrong">0</strong></span>
+            <span class="text-amber-600">收藏 <strong id="stat-star">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Chapter Pills -->
+        <div id="chapter-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Scope & Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-0.5">
+            <button data-scope="all" type="button" class="scope-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 transition">全部</button>
+            <button data-scope="advanced" type="button" class="scope-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">框架进阶</button>
+            <button data-scope="high" type="button" class="scope-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">高频必考</button>
+            <button data-scope="tricky" type="button" class="scope-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">易混辨析</button>
+            <button data-scope="wrong" type="button" class="scope-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">错题专练</button>
+            <button data-scope="starred" type="button" class="scope-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">收藏夹</button>
+          </div>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btn-shuffle" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+              <span id="shuffle-label">顺序出题</span>
+            </button>
+            <button id="btn-submit-exam" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span>交卷评分</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Exam Summary Banner -->
+      <section id="exam-result-banner" class="hidden bg-white rounded-2xl border border-indigo-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 mb-1">模拟考成绩单</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+              本次得分：<span id="exam-score-num" class="text-indigo-600">0</span> / <span id="exam-score-total">0</span>
+              <span id="exam-score-pct" class="text-sm sm:text-base font-medium text-slate-500 ml-1">(0%)</span>
+            </h2>
+            <p id="exam-score-msg" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-review-wrong" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
+              专攻错题库
+            </button>
+            <button id="btn-retake-exam" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              重新模拟考
+            </button>
+          </div>
+        </div>
+        <div id="exam-chapter-breakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-slate-100">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 text-center shadow-sm space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+          <i data-lucide="inbox" class="w-6 h-6"></i>
+        </div>
+        <h3 id="empty-title" class="text-base font-semibold text-slate-800">当前筛选下没有题目</h3>
+        <p id="empty-desc" class="text-sm text-slate-500">可以切换回“全部”继续刷题。</p>
+        <button id="btn-reset-filter" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition">
+          查看全部题目
+        </button>
+      </section>
+
+      <!-- Main Question Card (supports swipe left/right on mobile) -->
+      <section id="question-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-7 shadow-sm space-y-5 card-enter">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span id="q-index-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white">1 / 84</span>
+            <span id="q-orig-id" class="text-xs font-medium text-slate-400">#1</span>
+            <span id="q-chapter-badge" class="px-2 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700">第1章 矩阵</span>
+            <span id="q-tag-badge" class="px-2 py-1 rounded-lg text-xs font-medium bg-rose-50 text-rose-700">高频必考</span>
+            <span id="q-mistake-flag" class="hidden px-2 py-1 rounded-lg text-xs font-semibold bg-rose-600 text-white">错题库中</span>
+          </div>
+          <button id="btn-star" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-500 hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50 transition">
+            <i data-lucide="star" class="w-3.5 h-3.5"></i>
+            <span id="star-text">收藏</span>
+          </button>
+        </div>
+
+        <!-- Statement -->
+        <div id="q-statement" class="text-base sm:text-lg leading-relaxed font-medium text-slate-900 min-h-[4.5rem]">
+          <!-- Rendered -->
+        </div>
+
+        <!-- Large Touch-Friendly Answer Buttons -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+          <button id="btn-true" type="button" class="group flex items-center justify-center gap-2 py-4 px-3 rounded-xl border-2 border-slate-200 bg-white active:scale-[0.98] hover:border-emerald-400 hover:bg-emerald-50/50 transition font-semibold text-base text-slate-800">
+            <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">√</span>
+            <span>正确</span>
+            <kbd class="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[11px] font-mono bg-slate-100 text-slate-500 rounded">T</kbd>
+          </button>
+          <button id="btn-false" type="button" class="group flex items-center justify-center gap-2 py-4 px-3 rounded-xl border-2 border-slate-200 bg-white active:scale-[0.98] hover:border-rose-400 hover:bg-rose-50/50 transition font-semibold text-base text-slate-800">
+            <span class="w-7 h-7 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-sm">×</span>
+            <span>错误</span>
+            <kbd class="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[11px] font-mono bg-slate-100 text-slate-500 rounded">F</kbd>
+          </button>
+        </div>
+
+        <!-- Explanation + Personal Note -->
+        <div id="explanation-box" class="hidden rounded-xl p-4 sm:p-5 border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="exp-status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+              <span id="exp-correct-answer" class="text-sm font-semibold"></span>
+            </div>
+            <button id="btn-redo-one" type="button" class="text-xs font-medium text-slate-500 hover:text-indigo-600 underline underline-offset-2">
+              清除本题作答
+            </button>
+          </div>
+          <div id="exp-content" class="text-sm sm:text-[15px] leading-relaxed text-slate-700">
+            <!-- Rendered -->
+          </div>
+
+          <!-- Personal Note Input for this Question -->
+          <div class="pt-2.5 border-t border-slate-200/70">
+            <label for="q-note-input" class="block text-xs font-medium text-slate-500 mb-1">我的错因 / 思路笔记（自动保存并随 GitHub 同步）</label>
+            <div class="flex gap-2">
+              <input id="q-note-input" type="text" placeholder="记录易错点或自己的记忆口诀..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="btn-save-note" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-900 transition shrink-0">
+                保存笔记
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Nav Footer -->
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button id="btn-prev" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>上一题</span>
+          </button>
+
+          <span class="text-[11px] text-slate-400 md:hidden">左右滑动切题</span>
+          <span class="hidden md:inline text-xs text-slate-400">快捷键：T 正确 · F 错误 · ←/→ 切题 · S 收藏</span>
+
+          <button id="btn-next" type="button" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+            <span>下一题</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: MISTAKE BANK ==================== -->
+    <div id="view-mistakes" class="hidden space-y-4">
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">自动错题库</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">每次做错自动收录；在错题专练中连续做对 2 次将自动标记为“已攻克”。</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-drill-mistakes" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm">
+              <i data-lucide="flame" class="w-4 h-4"></i>
+              <span>开始错题专练</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mistake Summary Metrics -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-100 text-center">
+            <div id="mb-active-count" class="text-xl font-bold text-rose-700">0</div>
+            <div class="text-xs text-rose-600 mt-0.5">待攻克错题</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-center">
+            <div id="mb-mastered-count" class="text-xl font-bold text-emerald-700">0</div>
+            <div class="text-xs text-emerald-600 mt-0.5">已攻克错题</div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-100 text-center">
+            <div id="mb-total-wrong-hits" class="text-xl font-bold text-amber-700">0</div>
+            <div class="text-xs text-amber-600 mt-0.5">累计出错次数</div>
+          </div>
+        </div>
+
+        <!-- Mistake Filter Tabs -->
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+          <button id="mb-tab-active" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white transition">待攻克</button>
+          <button id="mb-tab-mastered" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">已攻克</button>
+          <button id="mb-tab-all" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">全部记录</button>
+        </div>
+
+        <!-- Mistake List -->
+        <div id="mistake-list" class="space-y-3">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 3: FRAMEWORK & STATS ==================== -->
+    <div id="view-stats" class="hidden space-y-4">
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">章节掌握度与知识框架</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">追踪全书 5 章 + 跨章综合 + 框架进阶的掌握情况，点击任意模块直接跳转刷题。</p>
+        </div>
+
+        <div id="stats-chapter-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- Core Framework Map -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900">线性代数核心大一统框架（考前必背）</h3>
+        <div id="framework-summary" class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+          <!-- Injected & math-rendered by JS -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 4: GITHUB CLOUD SYNC ==================== -->
+    <div id="view-sync" class="hidden space-y-4">
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="github" class="w-5 h-5"></i>
+              <span>GitHub 账号云同步（跨设备共享进度）</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              通过你的 GitHub 私有 Gist 在手机与电脑之间实时同步做题进度、自动错题库与个人笔记，无需自建服务器。Token 仅保存在当前浏览器本地。
+            </p>
+          </div>
+        </div>
+
+        <!-- Connected Account Status -->
+        <div id="gh-status-card" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span id="gh-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+            <div>
+              <div id="gh-status-title" class="text-sm font-semibold text-slate-800">尚未连接 GitHub 账号</div>
+              <div id="gh-status-sub" class="text-xs text-slate-500">当前进度仅保存在本机浏览器中</div>
+            </div>
+          </div>
+          <button id="btn-gh-disconnect" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+            断开连接
+          </button>
+        </div>
+
+        <!-- Token Config Form -->
+        <div class="space-y-3">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label for="gh-token-input" class="block text-xs font-semibold text-slate-700">
+                GitHub Personal Access Token（只需勾选 <code class="px-1 py-0.5 bg-slate-100 rounded text-indigo-700">gist</code> 权限）
+              </label>
+              <a href="https://github.com/settings/tokens/new?description=linear-algebra-quiz&scopes=gist" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline underline-offset-2">
+                一键打开 GitHub 生成 Token ↗
+              </a>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <div class="relative flex-1 flex">
+                <input id="gh-token-input" type="password" autocomplete="off" placeholder="粘贴 ghp_...（Classic Token，已勾选 gist）" class="w-full px-3 py-2 pr-14 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button id="btn-toggle-token" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-xs text-slate-500 hover:text-slate-800 rounded-md">
+                  显示
+                </button>
+              </div>
+              <button id="btn-gh-connect" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shrink-0">
+                验证并连接
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+              点击上方“一键打开 GitHub 生成 Token”会自动填好名称并勾选 <strong>gist</strong> 权限，直接拉到底部点 <strong>Generate token</strong> 复制即可。手机和电脑填入同一个 Token 后会自动匹配同一份私有云端进度（<code class="px-1 bg-slate-100 rounded">linear-algebra-quiz-sync.json</code>）。
+            </p>
+          </div>
+
+          <!-- Auto Sync Toggle -->
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 cursor-pointer select-none">
+            <div>
+              <div class="text-xs sm:text-sm font-semibold text-slate-800">开启自动跨设备云同步</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">打开网页时自动拉取云端最新进度；刷题、改笔记或更新错题库后自动静默上传。</div>
+            </div>
+            <input id="gh-autosync-toggle" type="checkbox" checked class="w-4 h-4 accent-indigo-600 shrink-0" />
+          </label>
+
+          <!-- Sync Action Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <button id="btn-gh-sync-merge" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>立即智能合并</span>
+            </button>
+            <button id="btn-gh-push" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              <span>上传覆盖云端</span>
+            </button>
+            <button id="btn-gh-pull" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              <i data-lucide="cloud-download" class="w-4 h-4"></i>
+              <span>从云端拉取</span>
+            </button>
+          </div>
+          <div id="gh-sync-log" class="hidden text-xs p-3 rounded-xl border"></div>
+        </div>
+      </section>
+
+      <!-- Manual JSON Backup / Transfer -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">离线备份 / 导入进度（JSON）</h3>
+        <p class="text-xs text-slate-500">即使不配置 GitHub Token，也可以随时导出进度文件或复制到另一台设备恢复。</p>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>复制进度 JSON</span>
+          </button>
+          <button id="btn-download-json" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+            <span>下载备份文件</span>
+          </button>
+          <button id="btn-toggle-import" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>导入 JSON / 文件</span>
+          </button>
+        </div>
+        <div id="import-box" class="hidden space-y-2 pt-1">
+          <div class="flex items-center gap-2">
+            <input id="import-file-input" type="file" accept=".json,application/json" class="text-xs text-slate-600 file:mr-2 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+          </div>
+          <textarea id="import-textarea" rows="3" placeholder="或者在此粘贴之前导出的 JSON 进度数据..." class="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <button id="btn-confirm-import" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+            确认导入并合并
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 safe-bottom">
+    <div class="grid grid-cols-4 h-14">
+      <button type="button" data-view="quiz" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-semibold">
+        <i data-lucide="book-open" class="w-5 h-5"></i>
+        <span class="text-[11px]">刷题</span>
+      </button>
+      <button type="button" data-view="mistakes" class="mobile-nav-tab relative flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <i data-lucide="bookmark-x" class="w-5 h-5"></i>
+        <span class="text-[11px]">错题库</span>
+        <span id="nav-mistake-badge-mobile" class="hidden absolute top-1.5 right-4 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+      <button type="button" data-view="stats" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <span class="text-[11px]">框架</span>
+      </button>
+      <button type="button" data-view="sync" class="mobile-nav-tab relative flex flex-col items-center justify-center gap-0.5 text-slate-500">
+        <i data-lucide="cloud" class="w-5 h-5"></i>
+        <span class="text-[11px]">云同步</span>
+        <span id="sync-dot-mobile" class="hidden absolute top-2 right-5 w-2 h-2 rounded-full bg-emerald-500"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Question Sheet Modal -->
+  <div id="sheet-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">答题卡（点击跳转）</h3>
+          <p class="text-xs text-slate-500 mt-0.5">当前筛选共 <span id="sheet-count">84</span> 题</p>
+        </div>
+        <button id="close-sheet" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center gap-3 text-xs text-slate-600">
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>答对</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span>答错</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-indigo-500 inline-block"></span>已答</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded border border-slate-300 bg-white inline-block"></span>未答</span>
+        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>收藏</span>
+      </div>
+      <div id="sheet-grid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-6 sm:grid-cols-10 gap-2">
+        <!-- Injected -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Counterexamples Modal -->
+  <div id="cheat-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">线代判断题 10 大万能反例速查</h3>
+          <p class="text-xs text-slate-500 mt-0.5">考场遇到拿不准的命题，直接代这些小矩阵检验</p>
+        </div>
+        <button id="close-cheat" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="cheat-content" class="p-4 sm:p-5 overflow-y-auto space-y-3 text-sm text-slate-700">
+        <!-- Injected -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">重置本轮作答记录？</h3>
+          <p class="text-sm text-slate-500 mt-1">将清空当前作答状态与模拟考成绩，错题库、个人笔记与收藏夹都会完整保留。</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancel-reset" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">取消</button>
+        <button id="confirm-reset" type="button" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg max-w-[90vw] text-center"></div>
+
+  <script>
+    const CHAPTERS = [
+      { id: 'all', name: '全部章节' },
+      { id: 'ch1', name: '第1章 矩阵' },
+      { id: 'ch2', name: '第2章 n维向量' },
+      { id: 'ch3', name: '第3章 线性方程组' },
+      { id: 'ch4', name: '第4章 特征值与相似' },
+      { id: 'ch5', name: '第5章 二次型' },
+      { id: 'ch6', name: '跨章综合与框架' }
+    ];
+
+    const QUESTIONS = [
+      // ===== 第1章 矩阵 (1-10) =====
+      { id: 1, chapter: 'ch1', tag: '高频必考', answer: false,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶方阵（$n \ge 2$），若 $AB = O$，则必有 $A = O$ 或 $B = O$。`,
+        explanation: String.raw`矩阵乘法不满足无零因子律。反例：$A = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, B = \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}$。正确结论是 $r(A) + r(B) \le n$，且至少有一个不可逆。` },
+      { id: 2, chapter: 'ch1', tag: '高频必考', answer: true,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶方阵，若 $AB = E$，则必有 $BA = E$。`,
+        explanation: String.raw`方阵的单边逆必为双边逆。由 $|A||B| = 1$ 知 $|A| \neq 0$，故 $A$ 可逆，左乘 $A^{-1}$ 得 $B = A^{-1}$，从而 $BA = E$。（长方阵不成立。）` },
+      { id: 3, chapter: 'ch1', tag: '高频必考', answer: false,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶可逆矩阵，则 $A + B$ 也一定可逆，且 $(A + B)^{-1} = A^{-1} + B^{-1}$。`,
+        explanation: String.raw`可逆矩阵之和未必可逆（反例：$B = -A$），即使可逆也不满足 $(A+B)^{-1} = A^{-1} + B^{-1}$。` },
+      { id: 4, chapter: 'ch1', tag: '高频必考', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶方阵，若 $A$ 可逆，则 $A$ 一定可以表示为有限个初等矩阵的乘积。`,
+        explanation: String.raw`可逆矩阵等价于单位阵 $E$，即 $P_s \cdots P_1 A = E \Rightarrow A = P_1^{-1} \cdots P_s^{-1}$，初等矩阵的逆仍是初等矩阵。` },
+      { id: 5, chapter: 'ch1', tag: '高频必考', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶方阵（$n \ge 2$），无论 $A$ 是否可逆，恒有 $|A^*| = |A|^{n-1}$。`,
+        explanation: String.raw`可逆时由 $AA^* = |A|E$ 取行列式消去 $|A|$ 即得；不可逆时 $r(A) \le n-1 \Rightarrow r(A^*) \le 1 < n$，两边均为 $0$。` },
+      { id: 6, chapter: 'ch1', tag: '易混辨析', answer: false,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶方阵（$n \ge 2$），若 $A^2 = B^2$，则必有 $A = B$ 或 $A = -B$。`,
+        explanation: String.raw`矩阵乘法不满足交换律与消去律。反例：$A = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, B = E$，均有 $A^2 = B^2 = E$。` },
+      { id: 7, chapter: 'ch1', tag: '易混辨析', answer: false,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶对称矩阵，则乘积 $AB$ 也一定是对称矩阵。`,
+        explanation: String.raw`$(AB)^T = B^T A^T = BA$，故 $AB$ 对称 $\Leftrightarrow AB = BA$（可交换）。` },
+      { id: 8, chapter: 'ch1', tag: '易混辨析', answer: false,
+        statement: String.raw`对矩阵 $A$ 进行一次初等列变换，相当于用一个相应的初等矩阵左乘 $A$。`,
+        explanation: String.raw`口诀记反了：**左行右列**——初等行变换左乘，初等列变换右乘。` },
+      { id: 9, chapter: 'ch1', tag: '易混辨析', answer: false,
+        statement: String.raw`设 $A, B$ 为同型矩阵，则必有 $r(A + B) = r(A) + r(B)$。`,
+        explanation: String.raw`只满足次可加性 $r(A + B) \le r(A) + r(B)$，反例 $B = -A \neq O$。` },
+      { id: 10, chapter: 'ch1', tag: '易混辨析', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶方阵（$n \ge 3$），若 $r(A) = n - 1$，则其伴随矩阵 $A^*$ 的秩 $r(A^*) = 1$。`,
+        explanation: String.raw`伴随矩阵秩公式：$r(A)=n \Rightarrow n$；$r(A)=n-1 \Rightarrow 1$；$r(A)<n-1 \Rightarrow 0$。因 $r(A)=n-1$ 故 $A^* \neq O$，又 $AA^* = O \Rightarrow r(A^*) \le n - r(A) = 1$，故 $r(A^*) = 1$。` },
+
+      // ===== 第2章 n维向量 (11-20) =====
+      { id: 11, chapter: 'ch2', tag: '高频必考', answer: false,
+        statement: String.raw`若向量组 $\alpha_1, \alpha_2, \dots, \alpha_s$ 线性相关，则其中每一个向量都可以由其余 $s - 1$ 个向量线性表示。`,
+        explanation: String.raw`是“**至少有一个**”，不是“每一个”。反例：$(1,0)^T, (0,1)^T, (0,0)^T$ 整体相关，但 $(1,0)^T$ 不能由后两个表示。` },
+      { id: 12, chapter: 'ch2', tag: '高频必考', answer: true,
+        statement: String.raw`若 $s$ 个 $n$ 维向量 $\alpha_1, \alpha_2, \dots, \alpha_s$ 线性无关，则必有 $s \le n$。`,
+        explanation: String.raw`即“向量个数大于维数必线性相关”的逆否命题：$s = r(\alpha_1, \dots, \alpha_s) \le n$。` },
+      { id: 13, chapter: 'ch2', tag: '高频必考', answer: true,
+        statement: String.raw`设向量组 $\alpha_1, \dots, \alpha_s$ 线性无关，而 $\alpha_1, \dots, \alpha_s, \beta$ 线性相关，则 $\beta$ 可由 $\alpha_1, \dots, \alpha_s$ 线性表示，且表示法唯一。`,
+        explanation: String.raw`线性无关组添一向量变相关，则新向量可由原向量组唯一线性表示。若原向量组本身相关，则不唯一。` },
+      { id: 14, chapter: 'ch2', tag: '高频必考', answer: false,
+        statement: String.raw`若两个 $n$ 维向量组 $\mathrm{I}$ 和 $\mathrm{II}$ 所含向量个数相同且秩相等，则向量组 $\mathrm{I}$ 与 $\mathrm{II}$ 一定等价。`,
+        explanation: String.raw`**矩阵等价 ≠ 向量组等价**！同型同秩只推出矩阵等价；向量组等价要求张成同一子空间。反例：$\mathbb{R}^2$ 中 $\{(1,0)^T\}$ 与 $\{(0,1)^T\}$。` },
+      { id: 15, chapter: 'ch2', tag: '高频必考', answer: true,
+        statement: String.raw`由非零向量组成的正交向量组一定是线性无关的。`,
+        explanation: String.raw`设 $\sum k_i \alpha_i = 0$，与 $\alpha_j$ 做内积得 $k_j(\alpha_j, \alpha_j) = 0$，因 $\alpha_j \neq 0$，必有 $k_j = 0$。` },
+      { id: 16, chapter: 'ch2', tag: '易混辨析', answer: false,
+        statement: String.raw`任意一个非零向量组的极大线性无关组都是唯一的。`,
+        explanation: String.raw`极大无关组一般不唯一，但所含向量个数唯一（等于秩）且任意两个极大无关组等价。` },
+      { id: 17, chapter: 'ch2', tag: '易混辨析', answer: false,
+        statement: String.raw`若向量组 $\alpha_1, \alpha_2, \dots, \alpha_s$（$s \ge 3$）中任意两个向量都不成比例，则该向量组线性无关。`,
+        explanation: String.raw`两两不成比例不保证整体无关。反例：$(1,0)^T, (0,1)^T, (1,1)^T$。` },
+      { id: 18, chapter: 'ch2', tag: '易混辨析', answer: false,
+        statement: String.raw`集合 $V = \{ (x_1, x_2, x_3)^T \mid x_1 + x_2 + x_3 = 1 \}$ 是 $\mathbb{R}^3$ 的一个子空间。`,
+        explanation: String.raw`子空间必须含零向量且对线性运算封闭。$0 \notin V$，几何上是不经过原点的平面。` },
+      { id: 19, chapter: 'ch2', tag: '易混辨析', answer: false,
+        statement: String.raw`若 $A, B$ 均为 $n$ 阶正交矩阵，则 $A + B$ 也一定是正交矩阵。`,
+        explanation: String.raw`正交矩阵对乘法和求逆封闭，对加减法不封闭。反例：$A = B = E$ 时 $A + B = 2E$ 不是正交阵。` },
+      { id: 20, chapter: 'ch2', tag: '易混辨析', answer: false,
+        statement: String.raw`设 $A$ 为 $n$ 阶实方阵，若 $|A| = \pm 1$，则 $A$ 一定是正交矩阵。`,
+        explanation: String.raw`必要不充分条件。反例：$A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$，$|A| = 1$ 但 $A^T A \neq E$。` },
+
+      // ===== 第3章 线性方程组 (21-29) =====
+      { id: 21, chapter: 'ch3', tag: '高频必考', answer: true,
+        statement: String.raw`设 $A$ 为 $m \times n$ 矩阵，齐次线性方程组 $Ax = 0$ 仅有零解的充分必要条件是 $r(A) = n$。`,
+        explanation: String.raw`解空间维数 $n - r(A) = 0 \Leftrightarrow r(A) = n$（列满秩）。` },
+      { id: 22, chapter: 'ch3', tag: '高频必考', answer: false,
+        statement: String.raw`设 $A$ 为 $m \times n$ 矩阵，非齐次线性方程组 $Ax = b$ 有无穷多解的充分必要条件是 $r(A) = r(A, b) < m$。`,
+        explanation: String.raw`高频大坑！应小于**未知数个数 $n$**（即 $r(A) = r(A,b) < n$），不是方程个数 $m$。` },
+      { id: 23, chapter: 'ch3', tag: '高频必考', answer: false,
+        statement: String.raw`设 $\eta_1, \eta_2$ 是非齐次线性方程组 $Ax = b$（$b \neq 0$）的两个解，则 $\eta_1 + \eta_2$ 也是 $Ax = b$ 的解。`,
+        explanation: String.raw`$A(\eta_1 + \eta_2) = 2b \neq b$。系数和为 $1$ 时是 $Ax = b$ 的解；系数和为 $0$ 时是导出组 $Ax = 0$ 的解。` },
+      { id: 24, chapter: 'ch3', tag: '高频必考', answer: true,
+        statement: String.raw`设 $A$ 为 $m \times n$ 实矩阵，则必有 $r(A^T A) = r(A)$。`,
+        explanation: String.raw`$Ax = 0$ 与 $A^T A x = 0$ 同解（$A^T A x = 0 \Rightarrow \|Ax\|^2 = 0 \Rightarrow Ax = 0$），故解空间维数相同，从而 $r(A^T A) = r(A)$。` },
+      { id: 25, chapter: 'ch3', tag: '高频必考', answer: false,
+        statement: String.raw`设 $A$ 为 $n$ 阶方阵，若 $|A| = 0$，则非齐次线性方程组 $Ax = b$ 一定有无穷多解。`,
+        explanation: String.raw`漏掉了**无解**的情况！$|A| = 0$ 时若 $r(A) < r(A, b)$ 则方程组无解。` },
+      { id: 26, chapter: 'ch3', tag: '易混辨析', answer: false,
+        statement: String.raw`求解线性方程组 $Ax = b$ 时，可以对增广矩阵 $(A, b)$ 同时交替使用初等行变换和初等列变换。`,
+        explanation: String.raw`只能做**初等行变换**；初等列变换会打乱未知数顺序甚至混合常数列 $b$。` },
+      { id: 27, chapter: 'ch3', tag: '易混辨析', answer: true,
+        statement: String.raw`若 $m \times n$ 矩阵 $A$ 满足 $r(A) = r < n$，则齐次线性方程组 $Ax = 0$ 的任意 $n - r$ 个线性无关的解都可以构成它的一个基础解系。`,
+        explanation: String.raw`解空间是 $n - r$ 维向量空间，其中任意 $n - r$ 个线性无关解都构成一组基（基础解系）。` },
+      { id: 28, chapter: 'ch3', tag: '易混辨析', answer: false,
+        statement: String.raw`若两个 $m \times n$ 矩阵 $A, B$ 满足 $Ax = 0$ 与 $Bx = 0$ 同解，则 $A$ 与 $B$ 的列向量组等价。`,
+        explanation: String.raw`行列记反了！同解 $\Leftrightarrow$ **行向量组**等价。反例：$A = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, B = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$。` },
+      { id: 29, chapter: 'ch3', tag: '易混辨析', answer: true,
+        statement: String.raw`对矩阵 $A$ 施行初等行变换，不改变 $A$ 的列向量组之间的线性关系。`,
+        explanation: String.raw`初等行变换等价于左乘可逆阵 $P$，$Ax = 0 \Leftrightarrow PAx = 0$，列向量组线性关系完全不变。` },
+
+      // ===== 第4章 特征值与相似 (30-39) =====
+      { id: 30, chapter: 'ch4', tag: '高频必考', answer: false,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶方阵，若 $A$ 与 $B$ 具有相同的特征多项式，则 $A$ 与 $B$ 一定相似。`,
+        explanation: String.raw`一般方阵同特征多项式未必相似。反例：$A = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, B = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$。` },
+      { id: 31, chapter: 'ch4', tag: '高频必考', answer: false,
+        statement: String.raw`属于同一特征值的两个特征向量的任意线性组合，仍然是该特征值对应的特征向量。`,
+        explanation: String.raw`漏了“**非零**”二字！零向量不能作为特征向量（如 $\xi + (-\xi) = 0$）。` },
+      { id: 32, chapter: 'ch4', tag: '高频必考', answer: true,
+        statement: String.raw`属于矩阵 $A$ 的两个不同特征值的特征向量之和，不可能是 $A$ 的特征向量。`,
+        explanation: String.raw`若 $A(\xi_1 + \xi_2) = \mu(\xi_1 + \xi_2)$，则 $(\lambda_1 - \mu)\xi_1 + (\lambda_2 - \mu)\xi_2 = 0$，由线性无关得 $\lambda_1 = \mu = \lambda_2$，矛盾。` },
+      { id: 33, chapter: 'ch4', tag: '高频必考', answer: false,
+        statement: String.raw`$n$ 阶方阵 $A$ 可相似对角化的充分必要条件是 $A$ 有 $n$ 个互不相同的特征值。`,
+        explanation: String.raw`这是**充分不必要**条件（反例：单位阵 $E$）。充要条件是有 $n$ 个线性无关特征向量。` },
+      { id: 34, chapter: 'ch4', tag: '高频必考', answer: true,
+        statement: String.raw`任意 $n$ 阶实对称矩阵都一定可以正交相似于对角矩阵。`,
+        explanation: String.raw`实对称矩阵的核心定理：特征值全为实数，不同特征值的特征向量正交，必存在正交阵 $Q$ 使 $Q^T A Q = \Lambda$。` },
+      { id: 35, chapter: 'ch4', tag: '易混辨析', answer: false,
+        statement: String.raw`$n$ 阶方阵 $A$ 与其转置矩阵 $A^T$ 具有相同的特征值，且对应的特征向量也完全相同。`,
+        explanation: String.raw`特征值相同，但特征向量一般不同。反例：$A = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ 与 $A^T$ 对应 $\lambda = 1$ 的特征向量不同。` },
+      { id: 36, chapter: 'ch4', tag: '易混辨析', answer: true,
+        statement: String.raw`若 $n$ 阶方阵 $A$ 可逆，则 $A$ 的所有特征值均不为零。`,
+        explanation: String.raw`因 $|A| = \prod_{i=1}^n \lambda_i$，可逆 $\Leftrightarrow |A| \neq 0 \Leftrightarrow$ 无零特征值。` },
+      { id: 37, chapter: 'ch4', tag: '易混辨析', answer: false,
+        statement: String.raw`若 $A$ 为 $n$ 阶实矩阵，则 $A$ 一定有实特征值。`,
+        explanation: String.raw`偶数阶实矩阵可能无实特征值。反例：90° 旋转矩阵 $A = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$，特征值 $\pm i$。` },
+      { id: 38, chapter: 'ch4', tag: '易混辨析', answer: true,
+        statement: String.raw`若 $n$ 阶实对称矩阵 $A$ 与 $B$ 具有相同的特征值（计重数），则 $A$ 与 $B$ 一定相似。`,
+        explanation: String.raw`实对称阵必可对角化，故 $A \sim \Lambda$ 且 $B \sim \Lambda$，由传递性必有 $A \sim B$。` },
+      { id: 39, chapter: 'ch4', tag: '易混辨析', answer: true,
+        statement: String.raw`设 $\lambda$ 是方阵 $A$ 的一个特征值，$\xi$ 是对应的特征向量，则 $\lambda^2 + 2\lambda + 3$ 是 $A^2 + 2A + 3E$ 的特征值，且 $\xi$ 仍是对应的特征向量。`,
+        explanation: String.raw`多项式特征值定理：对任意多项式 $f(x)$，恒有 $f(A)\xi = f(\lambda)\xi$。` },
+
+      // ===== 第5章 二次型 (40-48) =====
+      { id: 40, chapter: 'ch5', tag: '高频必考', answer: false,
+        statement: String.raw`实二次型 $f(x) = x^T A x$ 经可逆线性变换化成的标准形是唯一的。`,
+        explanation: String.raw`**标准形不唯一**，**规范形唯一**（正、负惯性指数 $p, q$ 唯一）。` },
+      { id: 41, chapter: 'ch5', tag: '高频必考', answer: true,
+        statement: String.raw`两个 $n$ 阶实对称矩阵 $A$ 与 $B$ 合同的充分必要条件是它们具有相同的秩和相同的正惯性指数。`,
+        explanation: String.raw`惯性定理：实对称阵合同 $\Leftrightarrow$ 规范形相同 $\Leftrightarrow$ 秩 $r = p + q$ 与正惯性指数 $p$ 相同。` },
+      { id: 42, chapter: 'ch5', tag: '高频必考', answer: false,
+        statement: String.raw`设 $A$ 为 $n$ 阶实对称矩阵，若 $|A| > 0$ 且 $A$ 的主对角元全大于 $0$，则 $A$ 一定是正定矩阵。`,
+        explanation: String.raw`3 阶及以上不充分！反例：$A = \begin{pmatrix} 1 & 2 & 2 \\ 2 & 1 & 2 \\ 2 & 2 & 1 \end{pmatrix}$，主对角元全为 $1 > 0$，特征值为 $5, -1, -1$，故 $|A| = 5 > 0$，但二阶顺序主子式为 $-3 < 0$，非正定。` },
+      { id: 43, chapter: 'ch5', tag: '高频必考', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶实对称矩阵，则 $A$ 正定的充分必要条件是存在 $n$ 阶可逆矩阵 $P$，使得 $A = P^T P$。`,
+        explanation: String.raw`$A$ 正定 $\Leftrightarrow A$ 与 $E$ 合同 $\Leftrightarrow$ 存在可逆阵 $P$ 使 $A = P^T E P = P^T P$。` },
+      { id: 44, chapter: 'ch5', tag: '高频必考', answer: false,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶正定矩阵，则乘积 $AB$ 也一定是正定矩阵。`,
+        explanation: String.raw`正定矩阵必须先对称，$AB$ 正定的充要条件是 $AB = BA$。（但 $A+B, A^{-1}, A^*$ 均一定正定。）` },
+      { id: 45, chapter: 'ch5', tag: '易混辨析', answer: false,
+        statement: String.raw`二次型 $f(x_1, x_2) = x_1^2 + 2x_1 x_2 + x_2^2$ 对应的实对称矩阵为 $\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$。`,
+        explanation: String.raw`交叉项系数忘除以 $2$，正确矩阵为 $\begin{pmatrix} 1 & 1 \\ 1 & 1 \end{pmatrix}$。` },
+      { id: 46, chapter: 'ch5', tag: '易混辨析', answer: false,
+        statement: String.raw`若 $n$ 阶实对称矩阵 $A$ 的各阶顺序主子式均大于或等于 $0$，则 $A$ 一定是半正定矩阵。`,
+        explanation: String.raw`半正定不能只看顺序主子式 $\ge 0$（必须要求**所有主子式** $\ge 0$）。反例：$A = \begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix}$。` },
+      { id: 47, chapter: 'ch5', tag: '易混辨析', answer: true,
+        statement: String.raw`用正交变换化实二次型 $f(x) = x^T A x$ 为标准形时，所得标准形中平方项的系数就是矩阵 $A$ 的全部特征值。`,
+        explanation: String.raw`正交变换 $Q^T A Q = Q^{-1} A Q = \Lambda$ 同时是合同变换和相似变换，对角元必为特征值。` },
+      { id: 48, chapter: 'ch5', tag: '易混辨析', answer: false,
+        statement: String.raw`设 $A$ 为 $m \times n$ 实矩阵，则 $A^T A$ 一定是正定矩阵。`,
+        explanation: String.raw`$A^T A$ 恒**半正定**，仅当 $A$ 列满秩（$r(A) = n$）时才正定。` },
+
+      // ===== 跨章综合基础 (49-54) =====
+      { id: 49, chapter: 'ch6', tag: '高频必考', answer: false,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶实方阵，若 $A$ 与 $B$ 相似，则 $A$ 与 $B$ 一定合同。`,
+        explanation: String.raw`一般方阵相似推不出合同。反例：$A = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ 与 $B = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$ 相似，但 $B$ 对称而 $A$ 不对称，故不合同。` },
+      { id: 50, chapter: 'ch6', tag: '高频必考', answer: false,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶实对称矩阵，若 $A$ 与 $B$ 合同，则 $A$ 与 $B$ 一定相似。`,
+        explanation: String.raw`合同只保惯性指数（正负特征值个数），不保数值。反例：$E$ 与 $2E$ 合同但不相似。` },
+      { id: 51, chapter: 'ch6', tag: '高频必考', answer: true,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶实对称矩阵，若 $A$ 与 $B$ 相似，则 $A$ 与 $B$ 一定合同。`,
+        explanation: String.raw`实对称阵相似 $\Rightarrow$ 特征值相同 $\Rightarrow$ 正负惯性指数相同 $\Rightarrow$ 合同。` },
+      { id: 52, chapter: 'ch6', tag: '高频必考', answer: true,
+        statement: String.raw`无论 $A, B$ 是否对称，只要 $A$ 与 $B$ 相似，或者 $A$ 与 $B$ 合同，就一定有 $A$ 与 $B$ 等价。`,
+        explanation: String.raw`相似（$P^{-1}AP$）与合同（$C^T A C$）都是等价（$PAQ$）的特例，均保持秩不变。` },
+      { id: 53, chapter: 'ch6', tag: '高频必考', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶方阵，若 $A^2 = A$（幂等矩阵），则 $A$ 的特征值只能是 $0$ 或 $1$，且 $A$ 一定可相似对角化。`,
+        explanation: String.raw`由 $A^2 = A$ 得 $\lambda \in \{0, 1\}$；又 $r(A) + r(E-A) = n$，即两特征空间维数之和 $(n - r(A)) + (n - r(E-A)) = n$，必可对角化。` },
+      { id: 54, chapter: 'ch6', tag: '高频必考', answer: false,
+        statement: String.raw`设 $A$ 为 $n$ 阶非零方阵，若 $A^2 = O$（幂零矩阵），则 $A$ 可以相似对角化。`,
+        explanation: String.raw`特征值全为 $0$，若可对角化则必相似于零阵 $O$，推出 $A = O$ 矛盾。非零幂零阵绝不可对角化。` },
+
+      // ===== 框架进阶扩充题 (55-84)：构建线性代数整体结构 =====
+      { id: 55, chapter: 'ch1', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $m \times n$ 矩阵，$B$ 为 $n \times s$ 矩阵，则 $AB$ 的列空间一定包含于 $A$ 的列空间，且 $AB$ 的行空间一定包含于 $B$ 的行空间。`,
+        explanation: String.raw`**矩阵乘法的空间本质**：$AB$ 的每一列都是 $A$ 各列的线性组合，每一行都是 $B$ 各行的线性组合。这也是不等式 $r(AB) \le \min(r(A), r(B))$ 背后的几何根源。` },
+      { id: 56, chapter: 'ch3', tag: '框架进阶', answer: false,
+        statement: String.raw`设 $A$ 为 $m \times n$ 矩阵且 $r(A) = r$，则 $Ax = 0$ 的解空间（零空间）与 $A^T y = 0$ 的解空间（左零空间）的维数一定相等。`,
+        explanation: String.raw`**四大基本子空间维数**：行空间与列空间维数均为 $r$，但 $Ax = 0$ 解空间维数为 $n - r$，$A^T y = 0$ 解空间维数为 $m - r$，仅当 $m = n$（方阵）时两者才相等。` },
+      { id: 57, chapter: 'ch1', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $m \times n$ 矩阵，$B$ 为 $n \times s$ 矩阵，若 $r(A) = n$（$A$ 列满秩），则必有 $r(AB) = r(B)$。`,
+        explanation: String.raw`**满秩变换保维数**：$A$ 列满秩 $\Rightarrow Ax = 0$ 仅有零解 $\Rightarrow ABx = 0$ 与 $Bx = 0$ 同解，故两齐次方程组解空间维数相同，推出 $r(AB) = r(B)$。` },
+      { id: 58, chapter: 'ch1', tag: '框架进阶', answer: false,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶方阵，则必有 $r(AB) = r(BA)$。`,
+        explanation: String.raw`虽然方阵 $AB$ 与 $BA$ 有相同的特征多项式，但**秩未必相等**！反例：$A = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, B = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$，有 $AB = B$（秩 1），$BA = O$（秩 0）。` },
+      { id: 59, chapter: 'ch1', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $m \times n$ 矩阵，$B$ 为 $n \times m$ 矩阵，若 $m > n$，则 $m$ 阶方阵 $AB$ 一定不可逆。`,
+        explanation: String.raw`**“高维→低维→高维”必然信息压缩**：$r(AB) \le \min(r(A), r(B)) \le n < m$，故 $m$ 阶方阵 $AB$ 必不满秩，$|AB| = 0$。` },
+      { id: 60, chapter: 'ch1', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $m \times n$ 矩阵，若 $r(A) = 1$，则 $A$ 一定可以分解为一个 $m$ 维非零列向量 $\alpha$ 与一个 $n$ 维非零行向量 $\beta^T$ 的乘积，即 $A = \alpha \beta^T$。`,
+        explanation: String.raw`**秩 1 分解框架**：$r(A)=1$ 说明 $A$ 的列空间是一维直线，所有列都是某非零列 $\alpha$ 的倍数，故 $A = \alpha \beta^T$。由此可立即得到 $A^k = (\beta^T \alpha)^{k-1} A$ 及特征值 $\beta^T\alpha, 0, \dots, 0$。` },
+      { id: 61, chapter: 'ch4', tag: '框架进阶', answer: false,
+        statement: String.raw`设 $A$ 为 $n$ 阶方阵且 $r(A) = 1$，则 $A$ 一定可以相似对角化。`,
+        explanation: String.raw`秩 1 矩阵 $A = \alpha \beta^T$ 的特征值为 $\mathrm{tr}(A), 0, \dots, 0$。当 $\mathrm{tr}(A) \neq 0$ 时必可对角化；但当 $\mathrm{tr}(A) = 0$（如 $A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$）时，$A^2 = O$ 且 $A \neq O$，不可对角化！` },
+      { id: 62, chapter: 'ch1', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶实方阵，若 $A^T A = O$，则必有 $A = O$。`,
+        explanation: String.raw`**实数域内积正定性**：$\mathrm{tr}(A^T A) = \sum_{i,j} a_{ij}^2 = 0$，实数平方和为零必有每个 $a_{ij} = 0$。（注意：复矩阵不成立，反例 $A = \begin{pmatrix} 1 & i \\ i & -1 \end{pmatrix}$ 满足 $A^T A = O$。）` },
+      { id: 63, chapter: 'ch3', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶方阵，若存在非零列向量 $\alpha$ 使得 $A\alpha = 0$，则 $A$ 的列向量组线性相关，且 $A$ 的行向量组也一定线性相关。`,
+        explanation: String.raw`**方阵满秩等价链**：$A\alpha = 0$ 有非零解 $\Leftrightarrow r(A) < n \Leftrightarrow$ 列相关 $\Leftrightarrow$ 行相关 $\Leftrightarrow |A| = 0 \Leftrightarrow 0$ 是特征值。` },
+      { id: 64, chapter: 'ch1', tag: '框架进阶', answer: false,
+        statement: String.raw`设分块上三角矩阵 $M = \begin{pmatrix} A & C \\ O & B \end{pmatrix}$（其中 $A, B$ 均为方阵），则必有 $r(M) = r(A) + r(B)$。`,
+        explanation: String.raw`**行列式可拆，秩不可随便拆**！$|M| = |A||B|$ 恒成立，但秩只满足 $r(M) \ge r(A) + r(B)$。反例：$A = O, B = O, C = E$，此时 $r(M) = n > 0$。` },
+      { id: 65, chapter: 'ch3', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶方阵，若 $r(A) + r(B) < n$，则齐次线性方程组 $Ax = 0$ 与 $Bx = 0$ 必有公共非零解。`,
+        explanation: String.raw`**公共解 = 联立方程组**：联立系数矩阵为 $\begin{pmatrix} A \\ B \end{pmatrix}$，其秩不超过 $r(A) + r(B) < n$，故联立齐次方程组必有非零解。` },
+      { id: 66, chapter: 'ch2', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $W$ 是 $\mathbb{R}^n$ 的一个 $k$ 维子空间，$W^\perp$ 是其正交补空间，则 $\dim(W) + \dim(W^\perp) = n$，且 $\mathbb{R}^n$ 中任意向量都可唯一分解为 $W$ 与 $W^\perp$ 中各一个向量之和。`,
+        explanation: String.raw`**欧氏空间正交直和分解**：这是线性代数中最核心的几何框架之一，也是最小二乘法（将 $b$ 正交投影到 $A$ 的列空间）的理论基石。` },
+      { id: 67, chapter: 'ch2', tag: '框架进阶', answer: false,
+        statement: String.raw`在 $\mathbb{R}^n$ 中，由基 $(\alpha_1, \dots, \alpha_n)$ 到基 $(\beta_1, \dots, \beta_n)$ 的过渡矩阵 $P$ 满足 $(\beta) = (\alpha) P$，则同一向量在两组基下的坐标满足 $y = P x$（$x$ 为 $\alpha$-坐标，$y$ 为 $\beta$-坐标）。`,
+        explanation: String.raw`**坐标逆变规律**：同一向量满足 $(\alpha)x = (\beta)y = (\alpha)Py$，消去基得 $x = Py$，即 $y = P^{-1}x$，坐标变换与基变换方向相反！` },
+      { id: 68, chapter: 'ch2', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $Q$ 为 $n$ 阶正交矩阵，则对任意 $x, y \in \mathbb{R}^n$，变换 $x \mapsto Qx$ 既保持向量长度不变（$\|Qx\| = \|x\|$），也保持向量夹角不变（$(Qx, Qy) = (x, y)$）。`,
+        explanation: String.raw`**正交变换 = 刚体变换（旋转/反射）**：$(Qx, Qy) = x^T Q^T Q y = x^T y = (x, y)$，内积不变自然推出长度与夹角全部不变。` },
+      { id: 69, chapter: 'ch3', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $m \times n$ 实矩阵，则最小二乘正规方程组 $A^T A x = A^T b$ 无论 $b \in \mathbb{R}^m$ 取何值都一定有解。`,
+        explanation: String.raw`**投影必存在**：几何上 $b$ 在 $A$ 列空间中的正交投影一定存在；代数上 $r(A^T A) = r(A) = r(A^T) \ge r(A^T A, A^T b)$，故恒相容。当 $A$ 列满秩时有唯一解。` },
+      { id: 70, chapter: 'ch2', tag: '框架进阶', answer: false,
+        statement: String.raw`设 $V_1, V_2$ 均为 $\mathbb{R}^n$ 的子空间，则它们的并集 $V_1 \cup V_2$ 也一定是 $\mathbb{R}^n$ 的子空间。`,
+        explanation: String.raw`**交是子空间，并一般不是**！反例：$\mathbb{R}^2$ 中 $x$ 轴与 $y$ 轴的并集对加法不封闭，$(1,0)^T + (0,1)^T = (1,1)^T$ 不在并集中。` },
+      { id: 71, chapter: 'ch4', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A, B$ 为 $n$ 阶方阵，若 $A$ 与 $B$ 都可相似对角化，且它们有相同的特征多项式，则 $A$ 与 $B$ 一定相似。`,
+        explanation: String.raw`两者都相似于同一个对角阵 $\Lambda$，由相似关系的传递性必有 $A \sim B$。这是判断一般方阵相似的最高效通道之一。` },
+      { id: 72, chapter: 'ch4', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶实对称矩阵，则 $A$ 的不同特征值对应的特征向量不仅线性无关，而且一定两两正交。`,
+        explanation: String.raw`**对称性传递证明**：$\lambda_1(\xi_1, \xi_2) = (A\xi_1, \xi_2) = (\xi_1, A^T\xi_2) = \lambda_2(\xi_1, \xi_2)$，因 $\lambda_1 \neq \lambda_2$，必有 $(\xi_1, \xi_2) = 0$。` },
+      { id: 73, chapter: 'ch4', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶实反对称矩阵（$A^T = -A$），则 $A$ 的所有非零特征值必为纯虚数；特别地，当 $n$ 为奇数时，$|A| = 0$ 恒成立。`,
+        explanation: String.raw`由 $|A| = |A^T| = |-A| = (-1)^n |A|$ 知奇数阶时 $|A| = 0$；对特征值 $\lambda$，两边左乘共轭转置 $\bar{\xi}^T$ 得 $\lambda \|\xi\|^2 = -\bar{\lambda}\|\xi\|^2$，故实部必为 $0$。` },
+      { id: 74, chapter: 'ch4', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶方阵，若 $A$ 可相似对角化，则 $A$ 的最小多项式 $m(\lambda)$ 在复数域上一定没有重根。`,
+        explanation: String.raw`**最小多项式判据（第 4.4 节）**：$A$ 可相似对角化 $\Leftrightarrow m(\lambda)$ 无重根。例如 $A^2=A$ 满足 $\lambda(\lambda-1)=0$ 无重根故可对角化；$A^2=O$（$A\neq O$）最小多项式为 $\lambda^2$ 有重根故不可对角化。` },
+      { id: 75, chapter: 'ch4', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶正交矩阵，则 $A$ 的所有实特征值只能是 $1$ 或 $-1$，且任意复特征值的模长都等于 $1$。`,
+        explanation: String.raw`正交矩阵保模长：若 $A\xi = \lambda \xi$（$\xi \neq 0$），则 $\|\xi\| = \|A\xi\| = |\lambda|\|\xi\| \Rightarrow |\lambda| = 1$。` },
+      { id: 76, chapter: 'ch6', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶方阵，则 $AB$ 与 $BA$ 具有完全相同的特征多项式（从而具有相同的特征值）。`,
+        explanation: String.raw`**分块相似技巧**：$\begin{pmatrix} E & O \\ -B & E \end{pmatrix} \begin{pmatrix} AB & A \\ O & O \end{pmatrix} \begin{pmatrix} E & O \\ B & E \end{pmatrix} = \begin{pmatrix} O & A \\ O & BA \end{pmatrix}$，两边特征多项式相同，立即推出 $|\lambda E - AB| = |\lambda E - BA|$。` },
+      { id: 77, chapter: 'ch4', tag: '框架进阶', answer: false,
+        statement: String.raw`设 $A, B$ 为 $n$ 阶方阵，若 $A$ 与 $B$ 相似，则 $A$ 与 $B$ 具有相同的特征值，且具有完全相同的特征向量。`,
+        explanation: String.raw`**相似是同一线性变换在不同基下的矩阵**：特征值不变，但特征向量随基改变！若 $P^{-1}AP = B$ 且 $A\xi = \lambda \xi$，则 $B$ 的特征向量为 $P^{-1}\xi$。` },
+      { id: 78, chapter: 'ch4', tag: '框架进阶', answer: false,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶可相似对角化的矩阵，则 $A + B$ 也一定可相似对角化。`,
+        explanation: String.raw`可对角化对加法不封闭！反例：$A = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$（特征值 1,2 可对角化），$B = \begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix}$，但 $A + B = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ 不可对角化。` },
+      { id: 79, chapter: 'ch5', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶实对称矩阵，其最大、最小特征值分别为 $\lambda_{\max}$ 与 $\lambda_{\min}$，则对任意单位向量 $x$（$x^T x = 1$），恒有 $\lambda_{\min} \le x^T A x \le \lambda_{\max}$。`,
+        explanation: String.raw`**瑞利商（Rayleigh quotient）极值定理**：正交对角化令 $x = Qy$，则 $x^T A x = \sum \lambda_i y_i^2$ 且 $\sum y_i^2 = 1$，极值界限一目了然，且在对应特征向量处取到等号。` },
+      { id: 80, chapter: 'ch5', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A$ 为 $n$ 阶正定矩阵，则 $A$ 的所有主子式（不仅是顺序主子式）都一定大于 $0$。`,
+        explanation: String.raw`将非零向量 $x$ 限制在任意 $k$ 个坐标分量上（其余分量为 $0$），对应的 $k$ 阶主子阵依然正定，因此任意 $k$ 阶主子式均大于 $0$。` },
+      { id: 81, chapter: 'ch5', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A, B$ 为 $n$ 阶实对称矩阵，若 $A$ 与 $B$ 合同，则 $A$ 正定当且仅当 $B$ 正定。`,
+        explanation: String.raw`**正定性是合同不变量**：由惯性定理，合同保持正惯性指数 $p$ 不变，$A$ 正定 $\Leftrightarrow p = n \Leftrightarrow B$ 正定。` },
+      { id: 82, chapter: 'ch5', tag: '框架进阶', answer: false,
+        statement: String.raw`设 $A$ 为 $n$ 阶实对称矩阵，若存在实对称矩阵 $B$ 使得 $A = B^2$，则 $A$ 一定是正定矩阵。`,
+        explanation: String.raw`只能推出 $A$ **半正定**（$x^T B^2 x = \|Bx\|^2 \ge 0$），只有当 $B$ 可逆时 $A = B^2$ 才正定（反例：$B = O$）。` },
+      { id: 83, chapter: 'ch6', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶实对称矩阵，若 $A$ 正定，则一定存在可逆矩阵 $P$，使得 $P^T A P = E$ 且 $P^T B P$ 为对角矩阵。`,
+        explanation: String.raw`**同时合同对角化框架**：先由 $A$ 正定取 $C^T A C = E$，此时 $C^T B C$ 仍实对称，再取正交阵 $Q$ 使 $Q^T(C^T B C)Q = \Lambda$，令 $P = CQ$ 即同时完成。` },
+      { id: 84, chapter: 'ch6', tag: '框架进阶', answer: true,
+        statement: String.raw`设 $A, B$ 均为 $n$ 阶方阵，若 $A$ 可逆且 $A$ 与 $B$ 相似，则 $A^{-1}$ 与 $B^{-1}$ 相似，且 $A^*$ 与 $B^*$ 也相似。`,
+        explanation: String.raw`由 $P^{-1}AP = B$ 两边取逆得 $P^{-1}A^{-1}P = B^{-1}$；又 $|A| = |B|$，乘上标量即得 $P^{-1}A^* P = |A|P^{-1}A^{-1}P = |B|B^{-1} = B^*$。` }
+    ];
+
+    const CHEAT_EXAMPLES = [
+      { title: '1. 零因子与 AB/BA 秩不等反例', formula: String.raw`$A = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, \quad B = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$`, desc: String.raw`秒杀：$BA = O$ 但均非零；$r(AB)=1 \neq r(BA)=0$。` },
+      { title: '2. 不可对角化的若尔当块', formula: String.raw`$A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ 与 $E = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$`, desc: String.raw`秒杀：同特征多项式/同秩/同迹/同行列式但**不相似**；$|A|=1$ 但**不正交**。` },
+      { title: '3. 非零幂零阵（秩 1 且迹为 0）', formula: String.raw`$A = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$`, desc: String.raw`秒杀：$A^2 = O$ 但 $A \neq O$；$r(A)=1$ 但不可对角化。` },
+      { title: '4. 二维 90° 旋转矩阵', formula: String.raw`$A = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$`, desc: String.raw`秒杀：偶数阶实矩阵可无实特征值（$\lambda = \pm i$）；反对称阵非零特征值为纯虚数。` },
+      { title: '5. 非对称但可对角化矩阵', formula: String.raw`$A = \begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$ 与 $B = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}$`, desc: String.raw`秒杀：$A \sim B$ 但不合同；$A$ 与 $A^T$ 同特征值但特征向量不同；可对角化之和未必可对角化。` },
+      { title: '6. 合同但不相似的实对称阵', formula: String.raw`$A = E, \quad B = 2E$`, desc: String.raw`秒杀：实对称阵合同推不出相似（只保正负惯性指数，不保特征值大小）。` },
+      { title: '7. 半正定顺序主子式反例', formula: String.raw`$A = \begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix}$`, desc: String.raw`秒杀：顺序主子式均 $\ge 0$（$\Delta_1=0, \Delta_2=0$），但非半正定。` },
+      { title: '8. 正定“行列式+主对角元全正”反例', formula: String.raw`$A = \begin{pmatrix} 1 & 2 & 2 \\ 2 & 1 & 2 \\ 2 & 2 & 1 \end{pmatrix}$`, desc: String.raw`秒杀：主对角元全 $>0$ 且 $|A|=5>0$，但特征值为 $5, -1, -1$，非正定。` },
+      { title: '9. 分块上三角矩阵秩反例', formula: String.raw`$M = \begin{pmatrix} O & E \\ O & O \end{pmatrix}$`, desc: String.raw`秒杀：$|M|=|A||B|$ 恒成立，但 $r(M)=n > r(A)+r(B)=0$。` },
+      { title: '10. 同解但列向量组不等价反例', formula: String.raw`$A = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}, \quad B = \begin{pmatrix} 0 & 0 \\ 1 & 0 \end{pmatrix}$`, desc: String.raw`秒杀：$Ax=0$ 与 $Bx=0$ 同解 $\Leftrightarrow$ **行**向量组等价，列空间可以完全不同。` }
+    ];
+
+    const FRAMEWORK_CARDS = [
+      { title: '① 方阵可逆 / 满秩 8 大等价链', body: String.raw`$A$ 可逆 $\Leftrightarrow |A| \neq 0 \Leftrightarrow r(A) = n \Leftrightarrow A$ 行/列向量组线性无关 $\Leftrightarrow Ax = 0$ 仅有零解 $\Leftrightarrow Ax = b$ 恒有唯一解 $\Leftrightarrow 0$ 不是 $A$ 的特征值 $\Leftrightarrow A$ 可写成初等矩阵乘积。` },
+      { title: '② 三大矩阵关系：等价 · 相似 · 合同', body: String.raw`等价（$PAQ=B$，保秩）最宽；相似（$P^{-1}AP=B$，保特征值与对角化结构）与合同（$C^T A C=B$，保对称性与惯性指数）均必推出等价；**仅对实对称阵**：相似 $\Rightarrow$ 正交相似 $\Rightarrow$ 合同（反之合同推不出相似）。` },
+      { title: '③ 矩阵乘法的四大子空间视角', body: String.raw`$AB$ 的列空间 $\subseteq A$ 的列空间，行空间 $\subseteq B$ 的行空间；行空间与零空间互为正交补（$\dim = r$ 与 $n-r$）；列空间与左零空间互为正交补（$\dim = r$ 与 $m-r$）。` },
+      { title: '④ 可对角化与二次型正定核心判据', body: String.raw`可对角化 $\Leftrightarrow$ 有 $n$ 个线性无关特征向量 $\Leftrightarrow$ 最小多项式无重根；实对称阵恒可正交对角化；正定 $\Leftrightarrow$ 特征值全 $>0 \Leftrightarrow$ 顺序主子式全 $>0 \Leftrightarrow A = P^T P$（$P$ 可逆）$\Leftrightarrow$ 与 $E$ 合同。` }
+    ];
+
+    const STORAGE_KEY = 'la_tf_quiz_state_v2';
+    const GH_CONFIG_KEY = 'la_tf_quiz_gh_v1';
+    const GIST_FILENAME = 'linear-algebra-quiz-sync.json';
+
+    let state = {
+      view: 'quiz', // 'quiz' | 'mistakes' | 'stats' | 'sync'
+      mode: 'practice',
+      chapter: 'all',
+      scope: 'all',
+      shuffled: false,
+      shuffleOrder: QUESTIONS.map(q => q.id),
+      currentIdx: 0,
+      currentQuestionId: 1,
+      answers: {}, // { [id]: true | false }
+      answerTimes: {}, // { [id]: timestamp }
+      starred: {}, // { [id]: true | false }
+      starTimes: {}, // { [id]: timestamp }
+      notes: {}, // { [id]: string }
+      noteTimes: {}, // { [id]: timestamp }
+      mistakeBook: {}, // { [id]: { wrongCount, consecutiveRight, mastered, lastWrongAt, updatedAt } }
+      mistakeTab: 'active', // 'active' | 'mastered' | 'all'
+      examSubmitted: false,
+      updatedAt: 0
+    };
+
+    let ghConfig = {
+      token: '',
+      gistId: '',
+      username: '',
+      lastSyncAt: 0,
+      autoSync: true
+    };
+
+    let syncRuntime = {
+      status: 'idle', // 'idle' | 'pending' | 'syncing' | 'synced' | 'error'
+      timer: null,
+      inFlight: false,
+      needsFollowUp: false,
+      userHasNavigated: false
+    };
+
+    function restoreCurrentIdxByQuestionId(qId) {
+      if (!qId) return;
+      const list = getFilteredQuestions();
+      const idx = list.findIndex(q => q.id === Number(qId));
+      if (idx >= 0) state.currentIdx = idx;
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('la_tf_quiz_state_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.answers = parsed.answers || {};
+            state.answerTimes = parsed.answerTimes || {};
+            state.starred = parsed.starred || {};
+            state.starTimes = parsed.starTimes || {};
+            state.notes = parsed.notes || {};
+            state.noteTimes = parsed.noteTimes || {};
+            state.mistakeBook = parsed.mistakeBook || {};
+            state.mode = parsed.mode === 'exam' ? 'exam' : 'practice';
+            state.chapter = CHAPTERS.some(c => c.id === parsed.chapter) ? parsed.chapter : 'all';
+            state.scope = ['all', 'advanced', 'high', 'tricky', 'wrong', 'starred'].includes(parsed.scope) ? parsed.scope : 'all';
+            state.shuffled = Boolean(parsed.shuffled);
+            if (Array.isArray(parsed.shuffleOrder) && parsed.shuffleOrder.length === QUESTIONS.length) {
+              state.shuffleOrder = parsed.shuffleOrder;
+            }
+            state.currentQuestionId = Number(parsed.currentQuestionId) || 1;
+            state.currentIdx = Number.isInteger(parsed.currentIdx) ? Math.max(0, parsed.currentIdx) : 0;
+            state.examSubmitted = Boolean(parsed.examSubmitted);
+            state.updatedAt = parsed.updatedAt || 0;
+            restoreCurrentIdxByQuestionId(state.currentQuestionId);
+          }
+        }
+        const rawGh = localStorage.getItem(GH_CONFIG_KEY);
+        if (rawGh) {
+          const parsedGh = JSON.parse(rawGh);
+          if (parsedGh && typeof parsedGh === 'object') {
+            ghConfig = { ...ghConfig, ...parsedGh, autoSync: parsedGh.autoSync !== false };
+          }
+        }
+      } catch (e) {
+        // Sandboxed storage fallback
+      }
+    }
+
+    function saveStorage(triggerCloudSync = true) {
+      const list = getFilteredQuestions();
+      if (list[state.currentIdx]) {
+        state.currentQuestionId = list[state.currentIdx].id;
+      }
+      if (triggerCloudSync) {
+        state.updatedAt = Date.now();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          answers: state.answers,
+          answerTimes: state.answerTimes,
+          starred: state.starred,
+          starTimes: state.starTimes,
+          notes: state.notes,
+          noteTimes: state.noteTimes,
+          mistakeBook: state.mistakeBook,
+          mode: state.mode,
+          chapter: state.chapter,
+          scope: state.scope,
+          shuffled: state.shuffled,
+          shuffleOrder: state.shuffleOrder,
+          currentIdx: state.currentIdx,
+          currentQuestionId: state.currentQuestionId,
+          examSubmitted: state.examSubmitted,
+          updatedAt: state.updatedAt
+        }));
+      } catch (e) {}
+      if (triggerCloudSync) {
+        scheduleAutoSync();
+      }
+    }
+
+    function saveGhConfig() {
+      try {
+        localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+      } catch (e) {}
+    }
+
+    const FALLBACK_ICONS = {
+      'sparkles': '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
+      'layout-grid': '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+      'rotate-ccw': '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+      'shuffle': '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>',
+      'check-circle-2': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+      'inbox': '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+      'star': '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+      'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+      'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+      'flame': '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+      'github': '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
+      'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+      'cloud-upload': '<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/>',
+      'cloud-download': '<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 13v8"/><path d="m8 17 4 4 4-4"/>',
+      'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+      'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+      'book-open': '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+      'bookmark-x': '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/><path d="m14.5 7.5-5 5"/><path d="m9.5 7.5 5 5"/>',
+      'bar-chart-3': '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+      'cloud': '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+      'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>'
+    };
+
+    function renderIcons() {
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+        return;
+      }
+      document.querySelectorAll('i[data-lucide]').forEach(el => {
+        const name = el.getAttribute('data-lucide');
+        const body = FALLBACK_ICONS[name];
+        if (!body) return;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('class', el.getAttribute('class') || 'w-4 h-4');
+        svg.innerHTML = body;
+        el.replaceWith(svg);
+      });
+    }
+
+    // ===== Native + KaTeX Hybrid Math Renderer =====
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderLatexFallback(tex) {
+      let out = tex.trim();
+      const matrices = [];
+      out = out.replace(/\\begin\{pmatrix\}([\s\S]*?)\\end\{pmatrix\}/g, (_, body) => {
+        const rows = body.trim().split(/\\\\/).map(r =>
+          r.trim().split('&').map(c => renderLatexFallback(c.trim()))
+        );
+        const cols = Math.max(...rows.map(r => r.length));
+        const parenSize = rows.length >= 3 ? '2.8em' : '2.05em';
+        const cells = rows.flatMap(r => r.map(cell => `<span>${cell}</span>`)).join('');
+        const html = `<span class="math-matrix"><span class="math-matrix-paren" style="font-size:${parenSize}">(</span><span class="math-matrix-grid" style="grid-template-columns:repeat(${cols},auto)">${cells}</span><span class="math-matrix-paren" style="font-size:${parenSize}">)</span></span>`;
+        matrices.push(html);
+        return `@@MAT${matrices.length - 1}@@`;
+      });
+
+      out = out.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      out = out
+        .replace(/\\mathbb\{R\}/g, 'ℝ')
+        .replace(/\\mathrm\{([^}]+)\}/g, '$1')
+        .replace(/\\bar\{([^}]+)\}/g, '<span style="text-decoration:overline">$1</span>')
+        .replace(/\\dim/g, 'dim')
+        .replace(/\\quad/g, '&ensp;')
+        .replace(/\\prod_\{([^}]+)\}\^\{([^}]+)\}/g, '∏<sub>$1</sub><sup>$2</sup>')
+        .replace(/\\prod_\{([^}]+)\}\^([a-zA-Z0-9])/g, '∏<sub>$1</sub><sup>$2</sup>')
+        .replace(/\\prod/g, '∏')
+        .replace(/\\sum_\{([^}]+)\}/g, '∑<sub>$1</sub>')
+        .replace(/\\sum/g, '∑')
+        .replace(/\\alpha/g, 'α')
+        .replace(/\\beta/g, 'β')
+        .replace(/\\lambda/g, 'λ')
+        .replace(/\\Lambda/g, 'Λ')
+        .replace(/\\Delta/g, 'Δ')
+        .replace(/\\xi/g, 'ξ')
+        .replace(/\\eta/g, 'η')
+        .replace(/\\mu/g, 'μ')
+        .replace(/\\perp/g, '⊥')
+        .replace(/\\subseteq/g, ' ⊆ ')
+        .replace(/\\cup/g, ' ∪ ')
+        .replace(/\\cap/g, ' ∩ ')
+        .replace(/\\mapsto/g, ' ↦ ')
+        .replace(/\\sqrt\{([^}]+)\}/g, '√$1')
+        .replace(/\\ge/g, ' ≥ ')
+        .replace(/\\le/g, ' ≤ ')
+        .replace(/\\neq/g, ' ≠ ')
+        .replace(/\\pm/g, '±')
+        .replace(/\\times/g, ' × ')
+        .replace(/\\cdot/g, ' · ')
+        .replace(/\\cdots/g, '⋯')
+        .replace(/\\dots/g, '…')
+        .replace(/\\Rightarrow/g, ' ⇒ ')
+        .replace(/\\Leftrightarrow/g, ' ⇔ ')
+        .replace(/\\notin/g, ' ∉ ')
+        .replace(/\\in/g, ' ∈ ')
+        .replace(/\\sim/g, ' ~ ')
+        .replace(/\\mid/g, ' | ')
+        .replace(/\\\|/g, '‖')
+        .replace(/\\\{/g, '{')
+        .replace(/\\\}/g, '}');
+
+      out = out.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>');
+      out = out.replace(/\^([a-zA-Z0-9\*\-⊥])/g, '<sup>$1</sup>');
+      out = out.replace(/_\{([^}]+)\}/g, '<sub>$1</sub>');
+      out = out.replace(/_([a-zA-Z0-9])/g, '<sub>$1</sub>');
+
+      out = out.replace(/(<[^>]+>|@@MAT\d+@@|&[a-z]+;)|\b([A-Za-z])\b/g, (m, skip, ch) => {
+        if (skip) return skip;
+        return `<span class="math-var">${ch}</span>`;
+      });
+
+      out = out.replace(/@@MAT(\d+)@@/g, (_, idx) => matrices[Number(idx)]);
+      return `<span class="math-inline">${out}</span>`;
+    }
+
+    function formatRichText(raw) {
+      const parts = String(raw).split(/\$([^$]+)\$/g);
+      return parts.map((part, idx) => {
+        if (idx % 2 === 1) {
+          if (typeof katex !== 'undefined' && typeof katex.renderToString === 'function') {
+            try {
+              return katex.renderToString(part, { throwOnError: false });
+            } catch (e) {
+              return renderLatexFallback(part);
+            }
+          }
+          return renderLatexFallback(part);
+        }
+        return escapeHtml(part).replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>');
+      }).join('');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+
+    function getChapterName(chId) {
+      const found = CHAPTERS.find(c => c.id === chId);
+      return found ? found.name : '';
+    }
+
+    // ===== Mistake Bank Logic =====
+    function recordMistakeOutcome(qId, isCorrect) {
+      const existing = state.mistakeBook[qId];
+      const now = Date.now();
+      if (!isCorrect) {
+        state.mistakeBook[qId] = {
+          wrongCount: (existing ? existing.wrongCount : 0) + 1,
+          consecutiveRight: 0,
+          mastered: false,
+          lastWrongAt: now,
+          updatedAt: now
+        };
+      } else if (existing && !existing.mastered) {
+        const nextStreak = (existing.consecutiveRight || 0) + 1;
+        state.mistakeBook[qId] = {
+          ...existing,
+          consecutiveRight: nextStreak,
+          mastered: nextStreak >= 2,
+          updatedAt: now
+        };
+        if (nextStreak >= 2) {
+          showToast('太棒了！本题已连续答对 2 次，自动移入“已攻克”');
+        }
+      }
+    }
+
+    function getActiveMistakeIds() {
+      return Object.entries(state.mistakeBook)
+        .filter(([, rec]) => rec && !rec.mastered)
+        .map(([id]) => Number(id));
+    }
+
+    function getFilteredQuestions() {
+      const qMap = new Map(QUESTIONS.map(q => [q.id, q]));
+      const ordered = state.shuffled
+        ? state.shuffleOrder.map(id => qMap.get(id)).filter(Boolean)
+        : QUESTIONS;
+
+      return ordered.filter(q => {
+        if (state.chapter !== 'all' && q.chapter !== state.chapter) return false;
+        if (state.scope === 'advanced' && q.tag !== '框架进阶') return false;
+        if (state.scope === 'high' && q.tag !== '高频必考') return false;
+        if (state.scope === 'tricky' && q.tag !== '易混辨析') return false;
+        if (state.scope === 'wrong') {
+          const rec = state.mistakeBook[q.id];
+          if (!rec || rec.mastered) return false;
+        }
+        if (state.scope === 'starred' && !state.starred[q.id]) return false;
+        return true;
+      });
+    }
+
+    // ===== View Switching =====
+    function switchView(viewName) {
+      state.view = viewName;
+      ['quiz', 'mistakes', 'stats', 'sync'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.className = active
+          ? 'nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-indigo-700 shadow-sm inline-flex items-center gap-1'
+          : 'nav-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900 inline-flex items-center gap-1';
+      });
+
+      document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.className = active
+          ? 'mobile-nav-tab relative flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-semibold'
+          : 'mobile-nav-tab relative flex flex-col items-center justify-center gap-0.5 text-slate-500';
+      });
+
+      if (viewName === 'mistakes') renderMistakeBank();
+      if (viewName === 'stats') renderStatsView();
+      if (viewName === 'sync') renderSyncView();
+      if (viewName === 'quiz') renderAllQuiz();
+      renderIcons();
+    }
+
+    // ===== Quiz Rendering =====
+    function renderChapterPills() {
+      const container = document.getElementById('chapter-filters');
+      container.innerHTML = CHAPTERS.map(ch => {
+        const active = state.chapter === ch.id;
+        const count = ch.id === 'all' ? QUESTIONS.length : QUESTIONS.filter(q => q.chapter === ch.id).length;
+        return `
+          <button type="button" data-chapter="${ch.id}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition border ${
+            active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+          }">
+            ${ch.name} <span class="opacity-75 ml-0.5">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('button[data-chapter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chapter = btn.dataset.chapter;
+          state.currentIdx = 0;
+          syncRuntime.userHasNavigated = true;
+          saveStorage(false);
+          renderAllQuiz();
+        });
+      });
+    }
+
+    function updateGlobalCounters() {
+      const total = QUESTIONS.length;
+      let answeredCount = 0;
+      let correctCount = 0;
+      const starCount = Object.values(state.starred).filter(Boolean).length;
+      const activeMistakes = getActiveMistakeIds().length;
+
+      QUESTIONS.forEach(q => {
+        if (state.answers[q.id] !== undefined) {
+          answeredCount++;
+          if (state.answers[q.id] === q.answer) correctCount++;
+        }
+      });
+
+      document.getElementById('stat-answered').textContent = `${answeredCount}/${total}`;
+      document.getElementById('stat-star').textContent = String(starCount);
+      document.getElementById('stat-wrong').textContent = String(activeMistakes);
+
+      document.getElementById('nav-mistake-badge-desktop').textContent = String(activeMistakes);
+      const mobBadge = document.getElementById('nav-mistake-badge-mobile');
+      mobBadge.textContent = String(activeMistakes);
+      mobBadge.classList.toggle('hidden', activeMistakes === 0);
+
+      const syncConnected = Boolean(ghConfig.token && ghConfig.username);
+      document.getElementById('sync-dot-desktop').className = syncConnected
+        ? 'w-2 h-2 rounded-full bg-emerald-500'
+        : 'w-2 h-2 rounded-full bg-slate-300';
+      document.getElementById('sync-dot-mobile').classList.toggle('hidden', !syncConnected);
+      updateHeaderSyncBadge();
+
+      const showGrades = state.mode === 'practice' || state.examSubmitted;
+      if (showGrades && answeredCount > 0) {
+        document.getElementById('stat-accuracy').textContent = `${Math.round((correctCount / answeredCount) * 100)}%`;
+      } else {
+        document.getElementById('stat-accuracy').textContent = showGrades ? '--' : '交卷显示';
+      }
+
+      document.getElementById('top-progress-bar').style.width = `${Math.round((answeredCount / total) * 100)}%`;
+    }
+
+    function updateModeUI() {
+      const pBtn = document.getElementById('mode-practice');
+      const eBtn = document.getElementById('mode-exam');
+      const submitBtn = document.getElementById('btn-submit-exam');
+
+      if (state.mode === 'practice') {
+        pBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm';
+        eBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+        submitBtn.classList.add('hidden');
+      } else {
+        eBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-indigo-700 shadow-sm';
+        pBtn.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+        submitBtn.classList.toggle('hidden', state.examSubmitted);
+      }
+
+      document.querySelectorAll('.scope-btn').forEach(btn => {
+        const active = btn.dataset.scope === state.scope;
+        btn.className = active
+          ? 'scope-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 transition'
+          : 'scope-btn shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+      });
+
+      const shuffleBtn = document.getElementById('btn-shuffle');
+      document.getElementById('shuffle-label').textContent = state.shuffled ? '已乱序' : '顺序出题';
+      shuffleBtn.className = state.shuffled
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 transition'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+    }
+
+    function renderExamBanner() {
+      const banner = document.getElementById('exam-result-banner');
+      if (state.mode !== 'exam' || !state.examSubmitted) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      const list = getFilteredQuestions();
+      const evalSet = list.length > 0 ? list : QUESTIONS;
+      let correct = 0;
+      evalSet.forEach(q => {
+        if (state.answers[q.id] === q.answer) correct++;
+      });
+      const total = evalSet.length;
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById('exam-score-num').textContent = String(correct);
+      document.getElementById('exam-score-total').textContent = String(total);
+      document.getElementById('exam-score-pct').textContent = `(${pct}%)`;
+
+      let msg = '框架非常稳固！继续保持，偶尔回看错题库即可。';
+      if (pct < 60) msg = '本次错题已全部自动存入错题库，建议点击“专攻错题库”逐题击破。';
+      else if (pct < 85) msg = '基础不错！重点攻克下方正确率偏低的章节与框架进阶题。';
+      document.getElementById('exam-score-msg').textContent = msg;
+
+      const breakdown = document.getElementById('exam-chapter-breakdown');
+      breakdown.innerHTML = CHAPTERS.filter(c => c.id !== 'all').map(ch => {
+        const chQs = QUESTIONS.filter(q => q.chapter === ch.id);
+        const chCorrect = chQs.filter(q => state.answers[q.id] === q.answer).length;
+        const chPct = Math.round((chCorrect / chQs.length) * 100);
+        const barColor = chPct >= 80 ? 'bg-emerald-500' : chPct >= 60 ? 'bg-amber-500' : 'bg-rose-500';
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-medium text-slate-700 truncate">${ch.name}</span>
+              <span class="font-bold text-slate-900">${chCorrect}/${chQs.length}</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="${barColor} h-full rounded-full" style="width:${chPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      banner.classList.remove('hidden');
+    }
+
+    function renderQuestionCard() {
+      const list = getFilteredQuestions();
+      const card = document.getElementById('question-card');
+      const empty = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        card.classList.add('hidden');
+        empty.classList.remove('hidden');
+        const titleEl = document.getElementById('empty-title');
+        const descEl = document.getElementById('empty-desc');
+        if (state.scope === 'wrong') {
+          titleEl.textContent = '待攻克错题库为空';
+          descEl.textContent = '目前没有未攻克的错题！继续去刷“框架进阶”挑战一下吧。';
+        } else if (state.scope === 'starred') {
+          titleEl.textContent = '收藏夹还是空的';
+          descEl.textContent = '做题时点击右上角“收藏”或按 S 键即可收藏重点题。';
+        } else {
+          titleEl.textContent = '当前筛选下没有题目';
+          descEl.textContent = '可以切换其他章节或查看全部题目。';
+        }
+        return;
+      }
+
+      empty.classList.add('hidden');
+      card.classList.remove('hidden');
+
+      if (state.currentIdx >= list.length) state.currentIdx = list.length - 1;
+      if (state.currentIdx < 0) state.currentIdx = 0;
+
+      const q = list[state.currentIdx];
+      const userAns = state.answers[q.id];
+      const isAnswered = userAns !== undefined;
+      const reveal = (state.mode === 'practice' && isAnswered) || (state.mode === 'exam' && state.examSubmitted);
+      const mbRec = state.mistakeBook[q.id];
+
+      document.getElementById('q-index-badge').textContent = `${state.currentIdx + 1} / ${list.length}`;
+      document.getElementById('q-orig-id').textContent = `#${q.id}`;
+      document.getElementById('q-chapter-badge').textContent = getChapterName(q.chapter);
+
+      const tagBadge = document.getElementById('q-tag-badge');
+      tagBadge.textContent = q.tag;
+      if (q.tag === '框架进阶') tagBadge.className = 'px-2 py-1 rounded-lg text-xs font-semibold bg-purple-100 text-purple-800';
+      else if (q.tag === '高频必考') tagBadge.className = 'px-2 py-1 rounded-lg text-xs font-medium bg-rose-50 text-rose-700';
+      else tagBadge.className = 'px-2 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-700';
+
+      const mistakeFlag = document.getElementById('q-mistake-flag');
+      if (mbRec && !mbRec.mastered) {
+        mistakeFlag.classList.remove('hidden');
+        mistakeFlag.textContent = `错 ${mbRec.wrongCount} 次 · 连对 ${mbRec.consecutiveRight || 0}/2`;
+      } else {
+        mistakeFlag.classList.add('hidden');
+      }
+
+      const isStarred = Boolean(state.starred[q.id]);
+      const starBtn = document.getElementById('btn-star');
+      document.getElementById('star-text').textContent = isStarred ? '已收藏' : '收藏';
+      starBtn.className = isStarred
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-amber-300 bg-amber-50 text-amber-700 transition'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 text-slate-500 hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50 transition';
+
+      document.getElementById('q-statement').innerHTML = formatRichText(q.statement);
+
+      const btnTrue = document.getElementById('btn-true');
+      const btnFalse = document.getElementById('btn-false');
+      const baseBtn = 'group flex items-center justify-center gap-2 py-4 px-3 rounded-xl border-2 active:scale-[0.98] transition font-semibold text-base';
+      btnTrue.className = `${baseBtn} border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/50 text-slate-800`;
+      btnFalse.className = `${baseBtn} border-slate-200 bg-white hover:border-rose-400 hover:bg-rose-50/50 text-slate-800`;
+
+      if (reveal) {
+        if (q.answer === true) {
+          btnTrue.className = `${baseBtn} border-emerald-500 bg-emerald-50 text-emerald-900`;
+          if (userAns === false) btnFalse.className = `${baseBtn} border-rose-500 bg-rose-50 text-rose-900`;
+        } else {
+          btnFalse.className = `${baseBtn} border-emerald-500 bg-emerald-50 text-emerald-900`;
+          if (userAns === true) btnTrue.className = `${baseBtn} border-rose-500 bg-rose-50 text-rose-900`;
+        }
+      } else if (isAnswered) {
+        if (userAns === true) btnTrue.className = `${baseBtn} border-indigo-500 bg-indigo-50 text-indigo-900`;
+        else btnFalse.className = `${baseBtn} border-indigo-500 bg-indigo-50 text-indigo-900`;
+      }
+
+      const expBox = document.getElementById('explanation-box');
+      if (reveal) {
+        expBox.classList.remove('hidden');
+        const isCorrect = userAns === q.answer;
+        const statusPill = document.getElementById('exp-status-pill');
+        const ansLabel = document.getElementById('exp-correct-answer');
+
+        if (!isAnswered) {
+          expBox.className = 'rounded-xl p-4 sm:p-5 border border-slate-200 bg-slate-50 space-y-3';
+          statusPill.textContent = '未作答';
+          statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+        } else if (isCorrect) {
+          expBox.className = 'rounded-xl p-4 sm:p-5 border border-emerald-200 bg-emerald-50/60 space-y-3';
+          statusPill.textContent = '回答正确';
+          statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
+        } else {
+          expBox.className = 'rounded-xl p-4 sm:p-5 border border-rose-200 bg-rose-50/60 space-y-3';
+          statusPill.textContent = '回答错误 · 已加入错题库';
+          statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white';
+        }
+
+        ansLabel.textContent = `正确答案：${q.answer ? '正确 (√)' : '错误 (×)'}`;
+        ansLabel.className = q.answer ? 'text-sm font-semibold text-emerald-800' : 'text-sm font-semibold text-rose-800';
+        document.getElementById('exp-content').innerHTML = formatRichText(q.explanation);
+        document.getElementById('q-note-input').value = state.notes[q.id] || '';
+        document.getElementById('btn-redo-one').classList.toggle('hidden', state.mode === 'exam' && state.examSubmitted);
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      document.getElementById('btn-prev').disabled = state.currentIdx === 0;
+      document.getElementById('btn-next').disabled = state.currentIdx >= list.length - 1;
+    }
+
+    function renderAllQuiz() {
+      renderChapterPills();
+      updateModeUI();
+      updateGlobalCounters();
+      renderExamBanner();
+      renderQuestionCard();
+    }
+
+    // ===== Mistake Bank Rendering =====
+    function renderMistakeBank() {
+      const entries = Object.entries(state.mistakeBook).map(([id, rec]) => ({
+        q: QUESTIONS.find(item => item.id === Number(id)),
+        rec
+      })).filter(item => item.q);
+
+      const activeList = entries.filter(e => !e.rec.mastered);
+      const masteredList = entries.filter(e => e.rec.mastered);
+      const totalHits = entries.reduce((sum, e) => sum + (e.rec.wrongCount || 1), 0);
+
+      document.getElementById('mb-active-count').textContent = String(activeList.length);
+      document.getElementById('mb-mastered-count').textContent = String(masteredList.length);
+      document.getElementById('mb-total-wrong-hits').textContent = String(totalHits);
+
+      ['active', 'mastered', 'all'].forEach(t => {
+        const btn = document.getElementById(`mb-tab-${t}`);
+        btn.className = state.mistakeTab === t
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+
+      const shown = state.mistakeTab === 'active' ? activeList : state.mistakeTab === 'mastered' ? masteredList : entries;
+      shown.sort((a, b) => (b.rec.lastWrongAt || 0) - (a.rec.lastWrongAt || 0));
+
+      const container = document.getElementById('mistake-list');
+      if (shown.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 text-center text-sm text-slate-400">
+            ${state.mistakeTab === 'active' ? '当前没有待攻克的错题，做错的题目会自动收录到这里。' : '暂无记录。'}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = shown.map(({ q, rec }) => `
+        <div class="p-4 rounded-xl border ${rec.mastered ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/20'} space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-800 text-white">#${q.id}</span>
+              <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-indigo-50 text-indigo-700">${getChapterName(q.chapter)}</span>
+              <span class="px-2 py-0.5 rounded-md text-xs font-semibold ${rec.mastered ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${rec.mastered ? '已攻克' : `错 ${rec.wrongCount} 次 · 连对 ${rec.consecutiveRight || 0}/2`}
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-mb-goto="${q.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">
+                重做
+              </button>
+              <button type="button" data-mb-toggle="${q.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium ${rec.mastered ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                ${rec.mastered ? '标为未掌握' : '标记已攻克'}
+              </button>
+              <button type="button" data-mb-del="${q.id}" class="px-2 py-1 rounded-lg text-xs text-slate-400 hover:text-rose-600" title="移除">
+                移除
+              </button>
+            </div>
+          </div>
+          <div class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">${formatRichText(q.statement)}</div>
+          <div class="text-xs sm:text-sm text-slate-600 bg-white/90 rounded-lg p-3 border border-slate-100 leading-relaxed">
+            <span class="font-semibold ${q.answer ? 'text-emerald-700' : 'text-rose-700'}">正确答案：${q.answer ? '√' : '×'}</span>
+            <span class="mx-1.5 text-slate-300">|</span>
+            ${formatRichText(q.explanation)}
+          </div>
+          ${state.notes[q.id] ? `<div class="text-xs text-indigo-700 bg-indigo-50/70 px-3 py-1.5 rounded-lg">笔记：${escapeHtml(state.notes[q.id])}</div>` : ''}
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-mb-goto]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = Number(btn.dataset.mbGoto);
+          state.chapter = 'all';
+          state.scope = 'all';
+          state.shuffled = false;
+          state.mode = 'practice';
+          delete state.answers[targetId];
+          state.answerTimes[targetId] = Date.now();
+          state.currentIdx = QUESTIONS.findIndex(item => item.id === targetId);
+          syncRuntime.userHasNavigated = true;
+          saveStorage();
+          switchView('quiz');
+        });
+      });
+
+      container.querySelectorAll('[data-mb-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.mbToggle);
+          if (state.mistakeBook[id]) {
+            state.mistakeBook[id].mastered = !state.mistakeBook[id].mastered;
+            if (!state.mistakeBook[id].mastered) state.mistakeBook[id].consecutiveRight = 0;
+            state.mistakeBook[id].updatedAt = Date.now();
+            saveStorage();
+            updateGlobalCounters();
+            renderMistakeBank();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-mb-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.mbDel);
+          delete state.mistakeBook[id];
+          saveStorage();
+          updateGlobalCounters();
+          renderMistakeBank();
+          showToast('已从错题库移除');
+        });
+      });
+    }
+
+    // ===== Stats & Framework View =====
+    function renderStatsView() {
+      const grid = document.getElementById('stats-chapter-grid');
+      const cards = CHAPTERS.filter(c => c.id !== 'all').map(ch => {
+        const chQs = QUESTIONS.filter(q => q.chapter === ch.id);
+        const answered = chQs.filter(q => state.answers[q.id] !== undefined).length;
+        const correct = chQs.filter(q => state.answers[q.id] === q.answer).length;
+        const wrongActive = chQs.filter(q => state.mistakeBook[q.id] && !state.mistakeBook[q.id].mastered).length;
+        const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+        const barColor = answered === 0 ? 'bg-slate-300' : pct >= 80 ? 'bg-emerald-500' : pct >= 60 ? 'bg-amber-500' : 'bg-rose-500';
+        return `
+          <button type="button" data-jump-chapter="${ch.id}" class="text-left p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:border-indigo-300 hover:bg-indigo-50/30 transition space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm text-slate-900">${ch.name}</span>
+              <span class="text-xs font-semibold ${answered > 0 ? 'text-indigo-700' : 'text-slate-400'}">${answered}/${chQs.length} 已刷</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="${barColor} h-full rounded-full transition-all" style="width:${answered > 0 ? pct : 0}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>正确率：${answered > 0 ? pct + '%' : '--'}</span>
+              <span class="${wrongActive > 0 ? 'text-rose-600 font-semibold' : ''}">待攻克错题：${wrongActive}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+      grid.innerHTML = cards;
+
+      grid.querySelectorAll('[data-jump-chapter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chapter = btn.dataset.jumpChapter;
+          state.scope = 'all';
+          state.currentIdx = 0;
+          switchView('quiz');
+        });
+      });
+
+      const fw = document.getElementById('framework-summary');
+      fw.innerHTML = FRAMEWORK_CARDS.map(item => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-bold text-slate-900">${escapeHtml(item.title)}</div>
+          <div class="leading-relaxed">${formatRichText(item.body)}</div>
+        </div>
+      `).join('');
+    }
+
+    // ===== GitHub Gist Sync =====
+    function updateHeaderSyncBadge() {
+      const btn = document.getElementById('btn-header-sync');
+      const dot = document.getElementById('header-sync-dot');
+      const txt = document.getElementById('header-sync-text');
+      if (!btn || !dot || !txt) return;
+      const connected = Boolean(ghConfig.token && ghConfig.username);
+      if (!connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-300';
+        txt.textContent = '云同步';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 transition';
+        return;
+      }
+      if (syncRuntime.status === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-pulse';
+        txt.textContent = '同步中';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
+      } else if (syncRuntime.status === 'pending') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        txt.textContent = '待同步';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 transition';
+      } else if (syncRuntime.status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        txt.textContent = '同步异常';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 transition';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = '已同步';
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition';
+      }
+    }
+
+    function renderSyncView() {
+      document.getElementById('gh-token-input').value = ghConfig.token || '';
+      const autoToggle = document.getElementById('gh-autosync-toggle');
+      if (autoToggle) autoToggle.checked = ghConfig.autoSync !== false;
+      const connected = Boolean(ghConfig.token && ghConfig.username);
+      document.getElementById('gh-status-dot').className = connected
+        ? 'w-2.5 h-2.5 rounded-full bg-emerald-500'
+        : 'w-2.5 h-2.5 rounded-full bg-slate-300';
+      document.getElementById('gh-status-title').textContent = connected
+        ? `已连接 GitHub：@${ghConfig.username}`
+        : '尚未连接 GitHub 账号';
+      document.getElementById('gh-status-sub').textContent = connected
+        ? (ghConfig.lastSyncAt ? `上次同步：${new Date(ghConfig.lastSyncAt).toLocaleString()}（${ghConfig.autoSync !== false ? '自动同步已开启' : '仅手动同步'}）` : '已连接，点击下方按钮立即同步')
+        : '当前进度仅保存在本机浏览器中';
+      document.getElementById('btn-gh-disconnect').classList.toggle('hidden', !connected);
+      updateHeaderSyncBadge();
+    }
+
+    function setSyncLog(msg, type) {
+      const box = document.getElementById('gh-sync-log');
+      box.classList.remove('hidden');
+      box.textContent = msg;
+      box.className = type === 'error'
+        ? 'text-xs p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700'
+        : 'text-xs p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800';
+    }
+
+    async function ghFetch(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${ghConfig.token}`,
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`GitHub API ${res.status}: ${errText.slice(0, 120)}`);
+      }
+      return res.json();
+    }
+
+    async function findOrCreateSyncGist() {
+      if (ghConfig.gistId) {
+        try {
+          return await ghFetch(`https://api.github.com/gists/${ghConfig.gistId}`);
+        } catch (e) {
+          ghConfig.gistId = '';
+        }
+      }
+      const gists = await ghFetch('https://api.github.com/gists?per_page=100');
+      const existing = gists.find(g => g.files && g.files[GIST_FILENAME]);
+      if (existing) {
+        ghConfig.gistId = existing.id;
+        saveGhConfig();
+        return await ghFetch(`https://api.github.com/gists/${existing.id}`);
+      }
+      const created = await ghFetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          description: 'Linear Algebra Quiz Progress & Mistake Bank Sync',
+          public: false,
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(buildSyncPayload(), null, 2) }
+          }
+        })
+      });
+      ghConfig.gistId = created.id;
+      saveGhConfig();
+      return created;
+    }
+
+    async function readRemoteGistData(gist) {
+      const fileObj = gist && gist.files && gist.files[GIST_FILENAME];
+      if (!fileObj) return null;
+      let rawText = fileObj.content || '';
+      if (fileObj.truncated && fileObj.raw_url) {
+        const res = await fetch(fileObj.raw_url);
+        if (res.ok) rawText = await res.text();
+      }
+      if (!rawText) return null;
+      try { return JSON.parse(rawText); } catch (e) { return null; }
+    }
+
+    function buildSyncPayload() {
+      return {
+        version: 3,
+        updatedAt: state.updatedAt || Date.now(),
+        currentQuestionId: state.currentQuestionId || 1,
+        answers: state.answers,
+        answerTimes: state.answerTimes,
+        starred: state.starred,
+        starTimes: state.starTimes,
+        notes: state.notes,
+        noteTimes: state.noteTimes,
+        mistakeBook: state.mistakeBook
+      };
+    }
+
+    function mergeTimedMap(localMap, localTimes, remoteMap, remoteTimes, remoteNewerFallback) {
+      const merged = {};
+      const mergedTimes = {};
+      const keys = new Set([
+        ...Object.keys(localMap || {}),
+        ...Object.keys(remoteMap || {}),
+        ...Object.keys(localTimes || {}),
+        ...Object.keys(remoteTimes || {})
+      ]);
+      keys.forEach(k => {
+        const hasL = Object.prototype.hasOwnProperty.call(localMap || {}, k);
+        const hasR = Object.prototype.hasOwnProperty.call(remoteMap || {}, k);
+        const tL = Number((localTimes || {})[k]) || 0;
+        const tR = Number((remoteTimes || {})[k]) || 0;
+        if (tL || tR) {
+          if (tR > tL) {
+            mergedTimes[k] = tR;
+            if (hasR) merged[k] = remoteMap[k];
+          } else if (tL > tR) {
+            mergedTimes[k] = tL;
+            if (hasL) merged[k] = localMap[k];
+          } else {
+            mergedTimes[k] = tL;
+            if (hasL && hasR) merged[k] = remoteNewerFallback ? remoteMap[k] : localMap[k];
+            else if (hasL) merged[k] = localMap[k];
+            else if (hasR) merged[k] = remoteMap[k];
+          }
+        } else {
+          if (hasL && hasR) merged[k] = remoteNewerFallback ? remoteMap[k] : localMap[k];
+          else if (hasL) merged[k] = localMap[k];
+          else if (hasR) merged[k] = remoteMap[k];
+        }
+      });
+      return { merged, mergedTimes };
+    }
+
+    function mergeRemotePayload(remote, opts = {}) {
+      if (!remote || typeof remote !== 'object') return;
+      const remoteNewer = (remote.updatedAt || 0) >= (state.updatedAt || 0);
+
+      const ansRes = mergeTimedMap(state.answers, state.answerTimes, remote.answers, remote.answerTimes, remoteNewer);
+      state.answers = ansRes.merged;
+      state.answerTimes = ansRes.mergedTimes;
+
+      const starRes = mergeTimedMap(state.starred, state.starTimes, remote.starred, remote.starTimes, remoteNewer);
+      state.starred = starRes.merged;
+      state.starTimes = starRes.mergedTimes;
+
+      const noteRes = mergeTimedMap(state.notes, state.noteTimes, remote.notes, remote.noteTimes, remoteNewer);
+      state.notes = noteRes.merged;
+      state.noteTimes = noteRes.mergedTimes;
+
+      // Merge mistakeBook per question by latest record timestamp + max wrongCount
+      const mergedMb = { ...state.mistakeBook };
+      Object.entries(remote.mistakeBook || {}).forEach(([id, rRec]) => {
+        if (!rRec || typeof rRec !== 'object') return;
+        const lRec = mergedMb[id];
+        if (!lRec) {
+          mergedMb[id] = { ...rRec };
+        } else {
+          const lTime = Number(lRec.updatedAt || lRec.lastWrongAt || 0);
+          const rTime = Number(rRec.updatedAt || rRec.lastWrongAt || 0);
+          const pickRemote = rTime > lTime;
+          mergedMb[id] = {
+            wrongCount: Math.max(lRec.wrongCount || 0, rRec.wrongCount || 0),
+            consecutiveRight: pickRemote ? (rRec.consecutiveRight || 0) : (lRec.consecutiveRight || 0),
+            mastered: (lTime || rTime)
+              ? Boolean(pickRemote ? rRec.mastered : lRec.mastered)
+              : Boolean(lRec.mastered || rRec.mastered),
+            lastWrongAt: Math.max(lRec.lastWrongAt || 0, rRec.lastWrongAt || 0),
+            updatedAt: Math.max(lTime, rTime)
+          };
+        }
+      });
+      state.mistakeBook = mergedMb;
+
+      if (opts.restoreLastQuestion && remoteNewer && !syncRuntime.userHasNavigated && remote.currentQuestionId) {
+        state.currentQuestionId = Number(remote.currentQuestionId) || state.currentQuestionId;
+        restoreCurrentIdxByQuestionId(state.currentQuestionId);
+      }
+      state.updatedAt = Math.max(state.updatedAt || 0, remote.updatedAt || 0);
+      saveStorage(false);
+    }
+
+    async function pushToGist(existingGistId) {
+      const gistId = existingGistId || (await findOrCreateSyncGist()).id;
+      await ghFetch(`https://api.github.com/gists/${gistId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          files: {
+            [GIST_FILENAME]: { content: JSON.stringify(buildSyncPayload(), null, 2) }
+          }
+        })
+      });
+      ghConfig.lastSyncAt = Date.now();
+      saveGhConfig();
+      syncRuntime.status = 'synced';
+      renderSyncView();
+      updateGlobalCounters();
+    }
+
+    function scheduleAutoSync() {
+      if (!ghConfig.token || !ghConfig.username || ghConfig.autoSync === false) return;
+      syncRuntime.status = 'pending';
+      updateHeaderSyncBadge();
+      clearTimeout(syncRuntime.timer);
+      syncRuntime.timer = setTimeout(() => {
+        handleSyncAction('merge', { silent: true });
+      }, 2500);
+    }
+
+    async function handleSyncAction(action, opts = {}) {
+      const silent = Boolean(opts.silent);
+      if (!ghConfig.token) {
+        if (!silent) setSyncLog('请先粘贴 GitHub Token 并点击“验证并连接”。', 'error');
+        return;
+      }
+      if (syncRuntime.inFlight) {
+        if (silent) syncRuntime.needsFollowUp = true;
+        return;
+      }
+      syncRuntime.inFlight = true;
+      syncRuntime.status = 'syncing';
+      updateHeaderSyncBadge();
+      try {
+        if (!silent) setSyncLog('正在连接 GitHub 云端同步...', 'ok');
+        const gist = await findOrCreateSyncGist();
+        const remoteData = await readRemoteGistData(gist);
+
+        if (action === 'pull') {
+          if (!remoteData) throw new Error('云端尚无进度数据');
+          state.answers = remoteData.answers || {};
+          state.answerTimes = remoteData.answerTimes || {};
+          state.starred = remoteData.starred || {};
+          state.starTimes = remoteData.starTimes || {};
+          state.notes = remoteData.notes || {};
+          state.noteTimes = remoteData.noteTimes || {};
+          state.mistakeBook = remoteData.mistakeBook || {};
+          state.updatedAt = remoteData.updatedAt || Date.now();
+          if (remoteData.currentQuestionId) {
+            state.currentQuestionId = Number(remoteData.currentQuestionId) || 1;
+            restoreCurrentIdxByQuestionId(state.currentQuestionId);
+          }
+          saveStorage(false);
+          ghConfig.lastSyncAt = Date.now();
+          saveGhConfig();
+          syncRuntime.status = 'synced';
+          if (!silent) setSyncLog('已从 GitHub 云端拉取最新进度与错题库！', 'ok');
+        } else if (action === 'push') {
+          await pushToGist(gist.id);
+          if (!silent) setSyncLog('已将本机进度与错题库上传覆盖至 GitHub 私有 Gist！', 'ok');
+        } else {
+          const beforeStr = JSON.stringify(buildSyncPayload());
+          if (remoteData) mergeRemotePayload(remoteData, { restoreLastQuestion: opts.restoreLastQuestion });
+          const afterStr = JSON.stringify(buildSyncPayload());
+          const remoteStr = remoteData ? JSON.stringify(remoteData) : '';
+          if (afterStr !== remoteStr || !silent) {
+            await pushToGist(gist.id);
+          } else {
+            ghConfig.lastSyncAt = Date.now();
+            saveGhConfig();
+            syncRuntime.status = 'synced';
+          }
+          if (!silent) setSyncLog('智能合并同步完成！本机与 GitHub 云端进度已完全一致。', 'ok');
+          if (silent && beforeStr !== afterStr) {
+            if (state.view === 'quiz') renderAllQuiz();
+            else if (state.view === 'mistakes') renderMistakeBank();
+            else if (state.view === 'stats') renderStatsView();
+          }
+        }
+        updateGlobalCounters();
+        renderSyncView();
+      } catch (err) {
+        syncRuntime.status = 'error';
+        updateHeaderSyncBadge();
+        if (!silent) setSyncLog(`同步失败：${err.message}`, 'error');
+      } finally {
+        syncRuntime.inFlight = false;
+        if (syncRuntime.needsFollowUp) {
+          syncRuntime.needsFollowUp = false;
+          scheduleAutoSync();
+        }
+      }
+    }
+
+    // ===== Sheet & Cheat Modals =====
+    function renderSheet() {
+      const list = getFilteredQuestions();
+      document.getElementById('sheet-count').textContent = String(list.length);
+      const grid = document.getElementById('sheet-grid');
+      const showGrades = state.mode === 'practice' || state.examSubmitted;
+
+      grid.innerHTML = list.map((q, idx) => {
+        const ans = state.answers[q.id];
+        const isCurrent = idx === state.currentIdx;
+        const isStarred = Boolean(state.starred[q.id]);
+        let cls = 'bg-white text-slate-700 border-slate-200 hover:border-indigo-400';
+        if (ans !== undefined) {
+          if (showGrades) {
+            cls = ans === q.answer ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-rose-500 text-white border-rose-500';
+          } else {
+            cls = 'bg-indigo-500 text-white border-indigo-500';
+          }
+        }
+        return `
+          <button type="button" data-idx="${idx}" class="relative h-10 rounded-xl border text-xs font-bold transition ${cls} ${isCurrent ? 'ring-2 ring-offset-1 ring-slate-900' : ''}">
+            ${idx + 1}
+            ${isStarred ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('button[data-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentIdx = Number(btn.dataset.idx);
+          syncRuntime.userHasNavigated = true;
+          saveStorage(false);
+          document.getElementById('sheet-modal').classList.add('hidden');
+          switchView('quiz');
+        });
+      });
+    }
+
+    function renderCheatSheet() {
+      const container = document.getElementById('cheat-content');
+      container.innerHTML = CHEAT_EXAMPLES.map(item => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-semibold text-slate-900">${escapeHtml(item.title)}</div>
+          <div class="py-1 text-indigo-900 overflow-x-auto">${formatRichText(item.formula)}</div>
+          <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">${formatRichText(item.desc)}</div>
+        </div>
+      `).join('');
+    }
+
+    // ===== Answer Selection =====
+    function selectAnswer(choice) {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      if (state.mode === 'exam' && state.examSubmitted) return;
+
+      const q = list[state.currentIdx];
+      if (state.mode === 'practice' && state.answers[q.id] !== undefined) {
+        return;
+      }
+      state.answers[q.id] = choice;
+      state.answerTimes[q.id] = Date.now();
+      if (state.mode === 'practice') {
+        recordMistakeOutcome(q.id, choice === q.answer);
+      }
+      saveStorage();
+      updateGlobalCounters();
+      renderQuestionCard();
+
+      if (state.mode === 'exam' && state.currentIdx < list.length - 1) {
+        setTimeout(() => {
+          if (state.mode === 'exam' && !state.examSubmitted) {
+            state.currentIdx++;
+            saveStorage(false);
+            renderQuestionCard();
+          }
+        }, 200);
+      }
+    }
+
+    // ===== Event Listeners =====
+    document.querySelectorAll('.nav-tab, .mobile-nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.getElementById('btn-header-sync').addEventListener('click', () => {
+      if (ghConfig.token && ghConfig.username) {
+        handleSyncAction('merge', { silent: false }).then(() => showToast('GitHub 进度同步完成'));
+      } else {
+        switchView('sync');
+      }
+    });
+
+    document.getElementById('btn-true').addEventListener('click', () => selectAnswer(true));
+    document.getElementById('btn-false').addEventListener('click', () => selectAnswer(false));
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (state.currentIdx > 0) {
+        state.currentIdx--;
+        syncRuntime.userHasNavigated = true;
+        saveStorage(false);
+        renderQuestionCard();
+      }
+    });
+    document.getElementById('btn-next').addEventListener('click', () => {
+      const list = getFilteredQuestions();
+      if (state.currentIdx < list.length - 1) {
+        state.currentIdx++;
+        syncRuntime.userHasNavigated = true;
+        saveStorage(false);
+        renderQuestionCard();
+      }
+    });
+
+    document.getElementById('btn-star').addEventListener('click', () => {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      const q = list[state.currentIdx];
+      state.starred[q.id] = !state.starred[q.id];
+      state.starTimes[q.id] = Date.now();
+      saveStorage();
+      updateGlobalCounters();
+      renderQuestionCard();
+      showToast(state.starred[q.id] ? '已加入收藏夹' : '已取消收藏');
+    });
+
+    document.getElementById('btn-redo-one').addEventListener('click', () => {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      const qId = list[state.currentIdx].id;
+      delete state.answers[qId];
+      state.answerTimes[qId] = Date.now();
+      saveStorage();
+      updateGlobalCounters();
+      renderQuestionCard();
+    });
+
+    function commitCurrentNote(showFeedback) {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      const q = list[state.currentIdx];
+      const text = document.getElementById('q-note-input').value.trim();
+      const prev = state.notes[q.id] || '';
+      if (text === prev) {
+        if (showFeedback) showToast('笔记已是最新');
+        return;
+      }
+      if (text) state.notes[q.id] = text;
+      else delete state.notes[q.id];
+      state.noteTimes[q.id] = Date.now();
+      saveStorage();
+      if (showFeedback) showToast('笔记已保存');
+    }
+
+    let noteSaveTimer = null;
+    document.getElementById('q-note-input').addEventListener('input', () => {
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => commitCurrentNote(false), 600);
+    });
+    document.getElementById('q-note-input').addEventListener('blur', () => {
+      clearTimeout(noteSaveTimer);
+      commitCurrentNote(false);
+    });
+    document.getElementById('q-note-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(noteSaveTimer);
+        commitCurrentNote(true);
+      }
+    });
+    document.getElementById('btn-save-note').addEventListener('click', () => {
+      clearTimeout(noteSaveTimer);
+      commitCurrentNote(true);
+    });
+
+    document.getElementById('mode-practice').addEventListener('click', () => {
+      state.mode = 'practice';
+      state.examSubmitted = false;
+      saveStorage();
+      renderAllQuiz();
+    });
+
+    document.getElementById('mode-exam').addEventListener('click', () => {
+      state.mode = 'exam';
+      saveStorage();
+      renderAllQuiz();
+      if (!state.examSubmitted) showToast('模拟考模式：交卷后统一评分并自动收录错题');
+    });
+
+    document.getElementById('btn-submit-exam').addEventListener('click', () => {
+      state.examSubmitted = true;
+      // Auto-record all wrong exam answers into Mistake Bank
+      QUESTIONS.forEach(q => {
+        if (state.answers[q.id] !== undefined) {
+          recordMistakeOutcome(q.id, state.answers[q.id] === q.answer);
+        }
+      });
+      saveStorage();
+      renderAllQuiz();
+      showToast('已交卷！错题已自动收录至错题库');
+    });
+
+    document.getElementById('btn-review-wrong').addEventListener('click', () => {
+      state.chapter = 'all';
+      state.scope = 'wrong';
+      state.mode = 'practice';
+      state.currentIdx = 0;
+      renderAllQuiz();
+    });
+
+    document.getElementById('btn-retake-exam').addEventListener('click', () => {
+      const now = Date.now();
+      Object.keys(state.answers).forEach(id => { state.answerTimes[id] = now; });
+      state.answers = {};
+      state.examSubmitted = false;
+      state.scope = 'all';
+      state.currentIdx = 0;
+      saveStorage();
+      renderAllQuiz();
+      showToast('已重置模拟考，重新开始！');
+    });
+
+    document.querySelectorAll('.scope-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.scope = btn.dataset.scope;
+        state.currentIdx = 0;
+        syncRuntime.userHasNavigated = true;
+        saveStorage(false);
+        renderAllQuiz();
+      });
+    });
+
+    document.getElementById('btn-shuffle').addEventListener('click', () => {
+      state.shuffled = !state.shuffled;
+      if (state.shuffled) {
+        const arr = QUESTIONS.map(q => q.id);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        state.shuffleOrder = arr;
+        showToast('已随机打乱题序');
+      } else {
+        showToast('已恢复章节顺序');
+      }
+      state.currentIdx = 0;
+      saveStorage(false);
+      renderAllQuiz();
+    });
+
+    document.getElementById('btn-reset-filter').addEventListener('click', () => {
+      state.chapter = 'all';
+      state.scope = 'all';
+      state.currentIdx = 0;
+      renderAllQuiz();
+    });
+
+    // Mistake bank controls
+    document.getElementById('btn-drill-mistakes').addEventListener('click', () => {
+      const ids = getActiveMistakeIds();
+      if (ids.length === 0) {
+        showToast('当前没有待攻克的错题');
+        return;
+      }
+      // Clear current answers for active mistakes so user re-answers cleanly
+      const now = Date.now();
+      ids.forEach(id => {
+        delete state.answers[id];
+        state.answerTimes[id] = now;
+      });
+      state.mode = 'practice';
+      state.chapter = 'all';
+      state.scope = 'wrong';
+      state.currentIdx = 0;
+      saveStorage();
+      switchView('quiz');
+      showToast(`已开启错题专练（共 ${ids.length} 题）`);
+    });
+
+    ['active', 'mastered', 'all'].forEach(t => {
+      document.getElementById(`mb-tab-${t}`).addEventListener('click', () => {
+        state.mistakeTab = t;
+        renderMistakeBank();
+      });
+    });
+
+    // GitHub Sync Controls
+    document.getElementById('btn-toggle-token').addEventListener('click', () => {
+      const inp = document.getElementById('gh-token-input');
+      const btn = document.getElementById('btn-toggle-token');
+      const showing = inp.type === 'text';
+      inp.type = showing ? 'password' : 'text';
+      btn.textContent = showing ? '显示' : '隐藏';
+    });
+
+    document.getElementById('gh-autosync-toggle').addEventListener('change', e => {
+      ghConfig.autoSync = Boolean(e.target.checked);
+      saveGhConfig();
+      renderSyncView();
+      showToast(ghConfig.autoSync ? '已开启自动云同步' : '已切换为手动同步');
+    });
+
+    document.getElementById('btn-gh-connect').addEventListener('click', async () => {
+      const token = document.getElementById('gh-token-input').value.trim();
+      if (!token) {
+        setSyncLog('请输入有效的 GitHub Personal Access Token。', 'error');
+        return;
+      }
+      ghConfig.token = token;
+      try {
+        setSyncLog('正在验证 GitHub 身份并同步进度...', 'ok');
+        const user = await ghFetch('https://api.github.com/user');
+        ghConfig.username = user.login;
+        saveGhConfig();
+        renderSyncView();
+        updateGlobalCounters();
+        await handleSyncAction('merge', { silent: false, restoreLastQuestion: true });
+      } catch (err) {
+        ghConfig.token = '';
+        ghConfig.username = '';
+        saveGhConfig();
+        renderSyncView();
+        setSyncLog(`验证失败，请检查 Token 是否有效且勾选了 gist 权限（${err.message}）。`, 'error');
+      }
+    });
+
+    document.getElementById('btn-gh-disconnect').addEventListener('click', () => {
+      clearTimeout(syncRuntime.timer);
+      ghConfig = { token: '', gistId: '', username: '', lastSyncAt: 0, autoSync: true };
+      syncRuntime.status = 'idle';
+      saveGhConfig();
+      renderSyncView();
+      updateGlobalCounters();
+      setSyncLog('已断开 GitHub 云同步（本地进度已保留）。', 'ok');
+    });
+
+    document.getElementById('btn-gh-sync-merge').addEventListener('click', () => handleSyncAction('merge'));
+    document.getElementById('btn-gh-push').addEventListener('click', () => handleSyncAction('push'));
+    document.getElementById('btn-gh-pull').addEventListener('click', () => handleSyncAction('pull'));
+
+    // Offline JSON export/import
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const str = JSON.stringify(buildSyncPayload());
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(str).then(() => showToast('已复制进度 JSON 到剪贴板')).catch(() => fallbackCopy(str));
+      } else {
+        fallbackCopy(str);
+      }
+    });
+
+    document.getElementById('btn-download-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(buildSyncPayload(), null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `linear-algebra-quiz-backup-${d}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下载进度备份文件');
+    });
+
+    document.getElementById('import-file-input').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('import-textarea').value = String(reader.result || '');
+      };
+      reader.readAsText(file);
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('已复制进度 JSON 到剪贴板'); } catch (e) { showToast('复制失败，请手动备份'); }
+      document.body.removeChild(ta);
+    }
+
+    document.getElementById('btn-toggle-import').addEventListener('click', () => {
+      document.getElementById('import-box').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-confirm-import').addEventListener('click', () => {
+      const raw = document.getElementById('import-textarea').value.trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        mergeRemotePayload(parsed);
+        saveStorage();
+        updateGlobalCounters();
+        document.getElementById('import-textarea').value = '';
+        document.getElementById('import-box').classList.add('hidden');
+        showToast('已成功导入并合并学习进度！');
+      } catch (e) {
+        showToast('JSON 格式无效，请检查后重试');
+      }
+    });
+
+    // Modals
+    document.getElementById('btn-sheet').addEventListener('click', () => {
+      renderSheet();
+      document.getElementById('sheet-modal').classList.remove('hidden');
+    });
+    document.getElementById('close-sheet').addEventListener('click', () => document.getElementById('sheet-modal').classList.add('hidden'));
+    document.getElementById('sheet-modal').addEventListener('click', e => { if (e.target.id === 'sheet-modal') e.target.classList.add('hidden'); });
+
+    document.getElementById('btn-cheat-sheet').addEventListener('click', () => {
+      renderCheatSheet();
+      document.getElementById('cheat-modal').classList.remove('hidden');
+    });
+    document.getElementById('close-cheat').addEventListener('click', () => document.getElementById('cheat-modal').classList.add('hidden'));
+    document.getElementById('cheat-modal').addEventListener('click', e => { if (e.target.id === 'cheat-modal') e.target.classList.add('hidden'); });
+
+    document.getElementById('btn-reset').addEventListener('click', () => document.getElementById('reset-modal').classList.remove('hidden'));
+    document.getElementById('cancel-reset').addEventListener('click', () => document.getElementById('reset-modal').classList.add('hidden'));
+    document.getElementById('confirm-reset').addEventListener('click', () => {
+      const now = Date.now();
+      Object.keys(state.answers).forEach(id => { state.answerTimes[id] = now; });
+      state.answers = {};
+      state.examSubmitted = false;
+      state.currentIdx = 0;
+      saveStorage();
+      document.getElementById('reset-modal').classList.add('hidden');
+      renderAllQuiz();
+      showToast('已重置本轮作答（错题库与笔记已保留）');
+    });
+
+    // Touch Swipe on Question Card for Mobile
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const qCard = document.getElementById('question-card');
+    qCard.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    qCard.addEventListener('touchend', e => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) document.getElementById('btn-next').click();
+        else document.getElementById('btn-prev').click();
+      }
+    }, { passive: true });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', e => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      const anyModalOpen =
+        !document.getElementById('sheet-modal').classList.contains('hidden') ||
+        !document.getElementById('cheat-modal').classList.contains('hidden') ||
+        !document.getElementById('reset-modal').classList.contains('hidden');
+      if (anyModalOpen) {
+        if (e.key === 'Escape') {
+          document.getElementById('sheet-modal').classList.add('hidden');
+          document.getElementById('cheat-modal').classList.add('hidden');
+          document.getElementById('reset-modal').classList.add('hidden');
+        }
+        return;
+      }
+      if (state.view !== 'quiz') return;
+      const key = e.key.toLowerCase();
+      if (key === 't' || key === '1') selectAnswer(true);
+      else if (key === 'f' || key === '2') selectAnswer(false);
+      else if (e.key === 'ArrowLeft') document.getElementById('btn-prev').click();
+      else if (e.key === 'ArrowRight') document.getElementById('btn-next').click();
+      else if (key === 's') document.getElementById('btn-star').click();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      switchView('quiz');
+      if (ghConfig.token && ghConfig.username && ghConfig.autoSync !== false) {
+        handleSyncAction('merge', { silent: true, restoreLastQuestion: true });
+      }
+    });
+    window.addEventListener('load', () => {
+      if (state.view === 'quiz') renderAllQuiz();
+      renderIcons();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && ghConfig.token && ghConfig.username && ghConfig.autoSync !== false) {
+        if (Date.now() - (ghConfig.lastSyncAt || 0) > 45000) {
+          handleSyncAction('merge', { silent: true });
+        }
+      }
+    });
+  </script>
+</body>
+</html>
